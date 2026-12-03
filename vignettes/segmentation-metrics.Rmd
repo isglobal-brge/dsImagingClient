@@ -1,0 +1,181 @@
+---
+title: "Segmentation and its metrics"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Segmentation and its metrics}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+The first demonstration site contains three distinct public LCTSC CTs and
+reviewed reference masks formed by unioning left and right lung contours.
+`conns` is already logged in. Use that site's connection to retain a consistent
+organ definition; the second site's tumour/liver masks are not lung references.
+The CPU threshold method is a lightweight baseline, not a validated clinical model.
+
+
+``` r
+lung <- dsImagingClient::ds.imaging.open(
+  datasources = conns["site_a"],
+  resource = "images",
+  newobj = "lungs"
+)
+dsImagingClient::ds.imaging.capabilities(datasources = conns["site_a"])
+#> $site_a
+#> $site_a$dsimaging_version
+#> [1] "0.7.0"
+#>
+#> $site_a$profiles
+#> [1] "aerts_signature_v1"      "aerts_signature_v2"
+#> [3] "demo_ct_firstorder_v1"   "ibsi_ct_3d_v1"
+#> [5] "ibsi_digital_phantom_v1" "ibsi_force2d_v1"
+#> [7] "ibsi_mr_3d_v1"           "rider_native_ct_v1"
+#> [9] "voxel_map_firstorder_v1"
+#>
+#> $site_a$capability_contract
+#> [1] "dsImaging-capability-1"
+#>
+#> $site_a$capabilities
+#>                         id configured installed validated enabled model_ready
+#> 1            radiomics-cpu       TRUE      TRUE      TRUE    TRUE        TRUE
+#> 2         segmentation-cpu       TRUE      TRUE      TRUE    TRUE        TRUE
+#> 3         segmentation-gpu      FALSE     FALSE     FALSE   FALSE       FALSE
+#> 4    segmentation-lungmask      FALSE     FALSE     FALSE   FALSE       FALSE
+#> 5 segmentation-totalseg-v1      FALSE     FALSE     FALSE   FALSE       FALSE
+#> 6         foundation-model      FALSE     FALSE     FALSE   FALSE       FALSE
+#>   ready  reason_code
+#> 1  TRUE        ready
+#> 2  TRUE        ready
+#> 3 FALSE not_prepared
+#> 4 FALSE not_prepared
+#> 5 FALSE not_prepared
+#> 6 FALSE not_prepared
+#>                                                runtime_fingerprint
+#> 1 45768be6a5d16253f5caf2ea2acd47bbf6554771016289932b453ff8dcafe8a9
+#> 2 25fcb83bc3186f593a43b31a98854ed04b117a7c95759a060ef70c082400c730
+#> 3                                                             <NA>
+#> 4                                                             <NA>
+#> 5                                                             <NA>
+#> 6                                                             <NA>
+#>                                                    manifest_sha256
+#> 1 75983ad6e8a880d041232729248f1625ba483f25d42acb02b8fc2d78b99baa59
+#> 2 061c874844feb753c6caae3fa7e5413be032f3fd9749cefb6884b95bb6bc30ad
+#> 3 a15235aba66efac13017a5efdfb649312759b1be621ade0fb1fd80ed090c323a
+#> 4 2ff16e7351e1c6655e4abe580508404da26c7945c14d54e05936b0f8f01446c2
+#> 5 8218e88cf1cae8096214c32e2aefd1660726ca6d9a74ba78f4d6b542668d0e4e
+#> 6 9a8bf093f84eeb4cdfc835002060b02a29d4bb79380de06f50a3c1f4c00f255b
+#>
+#> $site_a$models
+#> [1] provider        task            ready           manifest_sha256
+#> <0 rows> (or 0-length row.names)
+#>
+#> $site_a$runners
+#>                                               runner present ready
+#> pyradiomics_extract              pyradiomics_extract    TRUE  TRUE
+#> lungmask_infer                        lungmask_infer    TRUE FALSE
+#> ct_lung_threshold                  ct_lung_threshold    TRUE  TRUE
+#> totalsegmentator_infer        totalsegmentator_infer    TRUE FALSE
+#> totalsegmentator_v1_infer  totalsegmentator_v1_infer    TRUE FALSE
+#> nnunetv2_predict                    nnunetv2_predict    TRUE FALSE
+#> monai_bundle_infer                monai_bundle_infer    TRUE FALSE
+#> dicom_convert                          dicom_convert    TRUE  TRUE
+#> dsimaging_image_preprocess          image_preprocess    TRUE  TRUE
+#> mask_ops                                    mask_ops    TRUE  TRUE
+#> imaging_qc_metrics                imaging_qc_metrics    TRUE  TRUE
+#> rt_convert                                rt_convert    TRUE FALSE
+#> rt_dose_plan                            rt_dose_plan    TRUE FALSE
+#> imaging_qc_visuals                imaging_qc_visuals    TRUE FALSE
+#> image_spatial                          image_spatial    TRUE  TRUE
+#> wsi_tile                                    wsi_tile    TRUE FALSE
+#> image_embeddings                    image_embeddings    TRUE  TRUE
+#> foundation_model                    foundation_model   FALSE FALSE
+#>
+#> $site_a$admin_enabled
+#> [1] FALSE
+```
+
+Segment with an explicit HU threshold. The prepared profile supplies SimpleITK;
+analysts do not install software or choose paths. Masks stay at the server.
+
+
+``` r
+segmentation <- dsImagingClient::ds.imaging.segment(
+  segmenter = dsImagingClient::ds.imaging.segmenter.ct_lung_threshold(threshold = -320),
+  alias = "threshold_lungs",
+  handle = "lungs",
+  datasources = conns["site_a"]
+)
+segmentation$wait(timeout = 300)
+```
+
+Measure agreement against the admitted reference. Dice uses positive foreground.
+HD95 defaults to the 95th percentile of concatenated directed surface distances
+in physical millimetres. Different grids are refused. Both masks empty gives
+Dice 1/HD95 0; one empty gives Dice 0/missing HD95.
+
+
+``` r
+agreement <- dsImagingClient::ds.imaging.segmentation.metrics(
+  x = "threshold_lungs",
+  reference = "masks",
+  handle = "lungs",
+  datasources = conns["site_a"]
+)
+agreement$wait(timeout = 300)
+agreement$assign("agreement")
+dsBaseClient::ds.colnames("agreement", datasources = conns["site_a"])
+#> $site_a
+#>  [1] "patient_id"     "size"           "spacing"        "slice_count"
+#>  [5] "voxel_size_mm3" "image_min"      "image_max"      "image_mean"
+#>  [9] "image_std"      "sample_id"      "mask_voxels"    "mask_volume"
+#> [13] "masked_mean"    "masked_std"     "masked_min"     "masked_max"
+#> [17] "dice"           "hd95_mm"
+```
+
+Summarize patient measurements with dsBase. Three samples cannot establish
+clinical performance. Any suppression remains visible; masks are never returned.
+
+
+``` r
+dsBaseClient::ds.mean("agreement$dice", type = "both", datasources = conns["site_a"])
+#> $Mean.by.Study
+#>        EstimatedMean Nmissing Nvalid Ntotal
+#> site_a             0        0      3      3
+#>
+#> $Global.Mean
+#>                 EstimatedMean Nmissing Nvalid Ntotal
+#> studiesCombined             0        0      3      3
+#>
+#> $Nstudies
+#> [1] 1
+#>
+#> $ValidityMessage
+#>        ValidityMessage
+#> site_a "VALID ANALYSIS"
+dsBaseClient::ds.mean("agreement$hd95_mm", type = "both", datasources = conns["site_a"])
+#> $Mean.by.Study
+#>        EstimatedMean Nmissing Nvalid Ntotal
+#> site_a      244.2689        0      3      3
+#>
+#> $Global.Mean
+#>                 EstimatedMean Nmissing Nvalid Ntotal
+#> studiesCombined      244.2689        0      3      3
+#>
+#> $Nstudies
+#> [1] 1
+#>
+#> $ValidityMessage
+#>        ValidityMessage
+#> site_a "VALID ANALYSIS"
+```
+
+The released scores show that this threshold baseline does not match these lung
+references. Successful publication establishes a completed calculation, not
+scientific adequacy. Keep the poor result visible when assessing the method.
+
+For prepared learned models, select `ds.imaging.segmenter.lungmask()` or
+`ds.imaging.segmenter.monai_bundle()`. Use `label_map` for explicit organ values
+or overlapping bit masks. `absent_reference = "missing"` avoids scoring absent
+organs as perfect; `aggregate = "available"` averages available organ scores
+within each patient and `"complete"` requires every score. Report the mapping,
+missingness policy and HD95 convention with the study.

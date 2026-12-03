@@ -1,0 +1,72 @@
+---
+title: "Segmentation and its metrics"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Segmentation and its metrics}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+The first demonstration site contains three distinct public LCTSC CTs and
+reviewed reference masks formed by unioning left and right lung contours.
+`conns` is already logged in. Use that site's connection to retain a consistent
+organ definition; the second site's tumour/liver masks are not lung references.
+The CPU threshold method is a lightweight baseline, not a validated clinical model.
+
+```{r segment-open}
+lung <- dsImagingClient::ds.imaging.open(
+  datasources = conns["site_a"],
+  resource = "images",
+  newobj = "lungs"
+)
+dsImagingClient::ds.imaging.capabilities(datasources = conns["site_a"])
+```
+
+Segment with an explicit HU threshold. The prepared profile supplies SimpleITK;
+analysts do not install software or choose paths. Masks stay at the server.
+
+```{r segment-run}
+segmentation <- dsImagingClient::ds.imaging.segment(
+  segmenter = dsImagingClient::ds.imaging.segmenter.ct_lung_threshold(threshold = -320),
+  alias = "threshold_lungs",
+  handle = "lungs",
+  datasources = conns["site_a"]
+)
+segmentation$wait(timeout = 300)
+```
+
+Measure agreement against the admitted reference. Dice uses positive foreground.
+HD95 defaults to the 95th percentile of concatenated directed surface distances
+in physical millimetres. Different grids are refused. Both masks empty gives
+Dice 1/HD95 0; one empty gives Dice 0/missing HD95.
+
+```{r segment-metrics}
+agreement <- dsImagingClient::ds.imaging.segmentation.metrics(
+  x = "threshold_lungs",
+  reference = "masks",
+  handle = "lungs",
+  datasources = conns["site_a"]
+)
+agreement$wait(timeout = 300)
+agreement$assign("agreement")
+dsBaseClient::ds.colnames("agreement", datasources = conns["site_a"])
+```
+
+Summarize patient measurements with dsBase. Three samples cannot establish
+clinical performance. Any suppression remains visible; masks are never returned.
+
+```{r segment-summary}
+dsBaseClient::ds.mean("agreement$dice", type = "both", datasources = conns["site_a"])
+dsBaseClient::ds.mean("agreement$hd95_mm", type = "both", datasources = conns["site_a"])
+```
+
+The released scores show that this threshold baseline does not match these lung
+references. Successful publication establishes a completed calculation, not
+scientific adequacy. Keep the poor result visible when assessing the method.
+
+For prepared learned models, select `ds.imaging.segmenter.lungmask()` or
+`ds.imaging.segmenter.monai_bundle()`. Use `label_map` for explicit organ values
+or overlapping bit masks. `absent_reference = "missing"` avoids scoring absent
+organs as perfect; `aggregate = "available"` averages available organ scores
+within each patient and `"complete"` requires every score. Report the mapping,
+missingness policy and HD95 convention with the study.

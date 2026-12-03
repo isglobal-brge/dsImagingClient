@@ -1,0 +1,58 @@
+---
+title: "Recovering runs after login"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Recovering runs after login}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+These are actual DSLite results on six distinct pinned public patients, three
+per demonstration site. `conns` is your authenticated DSI connection list; the
+administrator registered `images` and a normal `clinical` table. All code below
+is analyst code after login. The usual dsBase gates apply. Demonstration site
+names describe software partitions, not participation by source hospitals.
+
+Submit a radiomics run and wait for validated publication. If a wait times out in
+your analysis, work continues: poll or recover that same run.
+
+```{r recovery-submit}
+study <- dsImagingClient::ds.imaging.open(datasources = conns, resource = "images")
+plan <- study$radiomics(masks = "masks", profile = "demo_ct_firstorder_v1")
+plan$check()
+run <- plan$submit()
+run$wait(timeout = 300)
+saved_reference <- run$reference()
+names(saved_reference)
+```
+
+Save the plain reference in your analysis record. It contains public tracking IDs,
+profile and scientific/runtime hashes. Never serialize live study/run closures:
+they retain authenticated connections. A sealed runtime hash cannot change.
+
+Reconnect using the same login table and public site names. `logins` is the table
+used for your initial login, not new server configuration.
+
+```{r recovery-login}
+study$close()
+DSI::datashield.logout(conns)
+conns <- DSI::datashield.login(logins, assign = TRUE, symbol = "clinical")
+fresh <- dsImagingClient::ds.imaging.open(datasources = conns, resource = "images")
+recovered <- fresh$recover(saved_reference)
+recovered$wait(timeout = 300)
+recovered$assign("recovered_features")
+dsBaseClient::ds.colnames("recovered_features", datasources = conns)
+```
+
+Fresh Resource authorization must identify the same admitted collection.
+Missing/changed fingerprints fail closed; an old symbol or public ID alone cannot
+authorize data access. Shared discovery can identify available logical roots:
+
+```{r recovery-discover}
+dsImagingClient::ds.imaging.jobs(datasources = conns)
+```
+
+The default shared policy exposes coarse logical workflows to co-tenants;
+scoped policy disables that surface. The catalogue contains no private execution
+children, patient rows, logs or credentials. See the
+[dsHPCClient observer](https://github.com/isglobal-brge/dsHPCClient).

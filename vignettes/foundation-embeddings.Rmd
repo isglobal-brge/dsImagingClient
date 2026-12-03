@@ -1,0 +1,62 @@
+---
+title: "Foundation-model embeddings"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Foundation-model embeddings}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+Foundation embeddings are patient measurements that stay on the servers. The
+frozen Pai CT capability produces 4096 features and a frozen risk score from an
+admitted seed/centroid crop. The preprocessing profile identifies the transform;
+it is not a locally fitted clinical model.
+
+After login, open the Resource and inspect readiness. This public sample profile
+has radiomics and threshold segmentation but no prepared Pai weights or
+tumour-seed collection. These are actual readiness results.
+
+
+``` r
+study <- dsImagingClient::ds.imaging.open(
+  datasources = conns,
+  resource = "images",
+  newobj = "img"
+)
+dsImagingClient::ds.imaging.models(datasources = conns)
+#> $site_a
+#> [1] provider        task            ready           manifest_sha256
+#> <0 rows> (or 0-length row.names)
+#>
+#> $site_b
+#> [1] provider        task            ready           manifest_sha256
+#> <0 rows> (or 0-length row.names)
+```
+
+An unprepared capability fails before inference. This executed refusal is not
+a synthetic embedding or a model-performance result.
+
+
+``` r
+embedding <- dsImagingClient::ds.imaging.foundation_model(
+  profile = "pai_ct_research_sitk_v1",
+  handle = "img",
+  datasources = conns
+)
+#> Error:
+#> ! dsImaging workflow assignment failed or returned no ACK on: site_a, site_b.
+```
+
+On sites with the model and an authorized seed-bearing collection, that request
+returns a run. The continuation below has no output because the real model was
+not executed in this public-sample build:
+
+
+``` r
+embedding$wait(timeout = 300)
+embedding$assign("embeddings", columns = c("feature_0001", "risk_score"))
+dsBaseClient::ds.mean("embeddings$feature_0001", type = "both", datasources = conns)
+```
+
+Join to authorized clinical data with `ds.merge` before ordinary dsBase/dsSurvival
+analysis. Column selection reduces table width; it never releases embedding rows.

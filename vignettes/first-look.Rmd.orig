@@ -1,0 +1,60 @@
+---
+title: "First look and QC"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{First look and QC}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+These are actual DSLite results on six distinct pinned public patients, three
+per demonstration site. `conns` is your authenticated DSI connection list; the
+administrator registered `images` and a normal `clinical` table. All code below
+is analyst code after login. The usual dsBase gates apply. Demonstration site
+names describe software partitions, not participation by source hospitals.
+
+Open the Resource and inspect the released schema. Explicit `newobj` makes the
+handle available to direct client functions as `img`.
+
+```{r first-open}
+study <- dsImagingClient::ds.imaging.open(
+  datasources = conns,
+  resource = "images",
+  newobj = "img"
+)
+metadata <- study$metadata(type = "both")
+metadata$Combined[c("Nstudies", "n_samples", "n_privacy_units")]
+```
+
+Discover public asset aliases and validate admission. Neither call returns images,
+individual metadata rows or source paths.
+
+```{r first-assets}
+study$assets(type = "both")
+dsImagingClient::ds.imaging.validate(handle = "img", datasources = conns)
+```
+
+Compute QC and assign one row per patient at each server. Waiting includes
+publication; a worker finishing is not sufficient.
+
+```{r first-qc}
+qc <- dsImagingClient::ds.imaging.qc.metrics(handle = "img", datasources = conns)
+qc$wait(timeout = 300)
+qc$assign("quality")
+dsBaseClient::ds.colnames("quality", datasources = conns)
+```
+
+Compare site image-intensity means with dsBase. A withheld result stays withheld;
+assignment is not permission to download rows. Different CT protocols require
+scientific interpretation before comparing these means.
+
+```{r first-summary}
+dsBaseClient::ds.mean("quality$image_mean", type = "both", datasources = conns)
+```
+
+Samples come from [LCTSC](https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08)
+(CC BY 3.0), [NSCLC-Radiomics](https://doi.org/10.7937/K9/TCIA.2015.PF0M9REI)
+(CC BY-NC 3.0), and [Pediatric-CT-SEG](https://doi.org/10.7937/TCIA.X0H0-1706)
+(CC BY 4.0). The downloader verifies every archive member's bytes and SHA-256.
+Clinical linkage uses the real public collection name only; no outcomes or ages
+were invented. Continue with [radiomics](radiomics-models.html).

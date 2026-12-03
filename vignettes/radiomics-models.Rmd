@@ -1,0 +1,334 @@
+---
+title: "Radiomics to pooled and split dsBase models"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Radiomics to pooled and split dsBase models}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+These are actual DSLite results on six distinct pinned public patients, three
+per demonstration site. `conns` is your authenticated DSI connection list; the
+administrator registered `images` and a normal `clinical` table. All code below
+is analyst code after login. The usual dsBase gates apply. Demonstration site
+names describe software partitions, not participation by source hospitals.
+
+The `masks` asset contains reviewed public references: both lung contours at the
+first site, tumour/liver ROIs at the second. Pooling here illustrates the API;
+it is not a comparable organ analysis. Harmonize ROI definitions, acquisition
+and settings before scientific inference.
+
+
+``` r
+study <- dsImagingClient::ds.imaging.open(
+  datasources = conns,
+  resource = "images",
+  newobj = "img"
+)
+plan <- study$radiomics(
+  masks = "masks",
+  profile = "demo_ct_firstorder_v1",
+  settings = list(bin_width = 25)
+)
+plan$check()
+#> Imaging plan: ready
+#>   Scientific settings agree: TRUE | Runtime identities agree: TRUE
+#>    site    capability configured installed validated enabled model_ready ready
+#>  site_a radiomics-cpu       TRUE      TRUE      TRUE    TRUE        TRUE  TRUE
+#>  site_b radiomics-cpu       TRUE      TRUE      TRUE    TRUE        TRUE  TRUE
+#>  reason_code               profile
+#>        ready demo_ct_firstorder_v1
+#>        ready demo_ct_firstorder_v1
+#>                                    effective_settings_fingerprint
+#>  fe8a2ed5be6d2cbee246bd164a3d1ae4c4c0a07314b0bf8c7cf58b12e864443c
+#>  fe8a2ed5be6d2cbee246bd164a3d1ae4c4c0a07314b0bf8c7cf58b12e864443c
+#>                                               runtime_fingerprint
+#>  78a45c1aedeb639deaeddc8eb7d88f73d400061463efd27fe351ea30aa696420
+#>  78a45c1aedeb639deaeddc8eb7d88f73d400061463efd27fe351ea30aa696420
+```
+
+Submit the checked settings, wait for complete publication and assign features.
+Scientific fingerprints must agree; visible runtime differences need assessment.
+
+
+``` r
+run <- plan$submit()
+run$wait(timeout = 300)
+run$assign("features")
+dsBaseClient::ds.colnames("features", datasources = conns)
+#> $site_a
+#>  [1] "patient_id"
+#>  [2] "original_firstorder_10Percentile"
+#>  [3] "original_firstorder_90Percentile"
+#>  [4] "original_firstorder_Energy"
+#>  [5] "original_firstorder_Entropy"
+#>  [6] "original_firstorder_InterquartileRange"
+#>  [7] "original_firstorder_Kurtosis"
+#>  [8] "original_firstorder_Maximum"
+#>  [9] "original_firstorder_MeanAbsoluteDeviation"
+#> [10] "original_firstorder_Mean"
+#> [11] "original_firstorder_Median"
+#> [12] "original_firstorder_Minimum"
+#> [13] "original_firstorder_Range"
+#> [14] "original_firstorder_RobustMeanAbsoluteDeviation"
+#> [15] "original_firstorder_RootMeanSquared"
+#> [16] "original_firstorder_Skewness"
+#> [17] "original_firstorder_TotalEnergy"
+#> [18] "original_firstorder_Uniformity"
+#> [19] "original_firstorder_Variance"
+#> [20] "sample_id"
+#>
+#> $site_b
+#>  [1] "patient_id"
+#>  [2] "original_firstorder_10Percentile"
+#>  [3] "original_firstorder_90Percentile"
+#>  [4] "original_firstorder_Energy"
+#>  [5] "original_firstorder_Entropy"
+#>  [6] "original_firstorder_InterquartileRange"
+#>  [7] "original_firstorder_Kurtosis"
+#>  [8] "original_firstorder_Maximum"
+#>  [9] "original_firstorder_MeanAbsoluteDeviation"
+#> [10] "original_firstorder_Mean"
+#> [11] "original_firstorder_Median"
+#> [12] "original_firstorder_Minimum"
+#> [13] "original_firstorder_Range"
+#> [14] "original_firstorder_RobustMeanAbsoluteDeviation"
+#> [15] "original_firstorder_RootMeanSquared"
+#> [16] "original_firstorder_Skewness"
+#> [17] "original_firstorder_TotalEnergy"
+#> [18] "original_firstorder_Uniformity"
+#> [19] "original_firstorder_Variance"
+#> [20] "sample_id"
+```
+
+Join the clinical table on its unique patient key. Repeated scans use
+`scans = "first"` by default; `"mean"` and `"error"` are explicit alternatives.
+
+
+``` r
+dsBaseClient::ds.merge(
+  x.name = "features",
+  y.name = "clinical",
+  by.x.names = "patient_id",
+  by.y.names = "patient_id",
+  newobj = "linked",
+  datasources = conns
+)
+#> $is.object.created
+#> [1] "A data object <linked> has been created in all specified data sources"
+#>
+#> $validity.check
+#> [1] "<linked> appears valid in all sources"
+dsBaseClient::ds.dim("linked", type = "both", datasources = conns)
+#> $`dimensions of linked in site_a`
+#> [1]  3 21
+#>
+#> $`dimensions of linked in site_b`
+#> [1]  3 21
+#>
+#> $`dimensions of linked in combined studies`
+#> [1]  6 21
+```
+
+`combine` pools released sufficient statistics, `split` keeps site-specific
+means, and `both` returns both. No patient rows are collected by the client.
+
+
+``` r
+dsBaseClient::ds.mean("linked$original_firstorder_Mean", type = "combine", datasources = conns)
+#> $Global.Mean
+#>                 EstimatedMean Nmissing Nvalid Ntotal
+#> studiesCombined     -332.6035        0      6      6
+#>
+#> $Nstudies
+#> [1] 2
+#>
+#> $ValidityMessage
+#>        ValidityMessage
+#> site_a "VALID ANALYSIS"
+#> site_b "VALID ANALYSIS"
+dsBaseClient::ds.mean("linked$original_firstorder_Mean", type = "split", datasources = conns)
+#> $Mean.by.Study
+#>        EstimatedMean Nmissing Nvalid Ntotal
+#> site_a    -645.32903        0      3      3
+#> site_b     -19.87788        0      3      3
+#>
+#> $Nstudies
+#> [1] 2
+#>
+#> $ValidityMessage
+#>        ValidityMessage
+#> site_a "VALID ANALYSIS"
+#> site_b "VALID ANALYSIS"
+dsBaseClient::ds.mean("linked$original_firstorder_Mean", type = "both", datasources = conns)
+#> $Mean.by.Study
+#>        EstimatedMean Nmissing Nvalid Ntotal
+#> site_a    -645.32903        0      3      3
+#> site_b     -19.87788        0      3      3
+#>
+#> $Global.Mean
+#>                 EstimatedMean Nmissing Nvalid Ntotal
+#> studiesCombined     -332.6035        0      6      6
+#>
+#> $Nstudies
+#> [1] 2
+#>
+#> $ValidityMessage
+#>        ValidityMessage
+#> site_a "VALID ANALYSIS"
+#> site_b "VALID ANALYSIS"
+```
+
+Fit a pooled intercept-only Gaussian model with dsBase. At three patients per
+site, even one parameter exceeds `0.33 * 3`; the actual refusal is retained.
+More patients, not weaker gates or duplicate rows, are needed. This is not a
+prognostic model.
+
+
+``` r
+pooled <- dsBaseClient::ds.glm(
+  formula = "linked$original_firstorder_Mean ~ 1",
+  family = "gaussian",
+  datasources = conns
+)
+#> Warning: glm.fit: algorithm did not converge
+#> Warning: glm.fit: algorithm did not converge
+pooled
+#> [[1]]
+#> [1] "MODEL FITTING TERMINATED AT FIRST ITERATION:"
+#>
+#> [[2]]
+#> [1] "Any values of 1 in the following tables denote potential disclosure risks"
+#>
+#> [[3]]
+#> [1] "please use the argument <datasources> to include only valid studies."
+#>
+#> [[4]]
+#> [1] "Errors by study are as follows:"
+#>
+#> $y.vector.error
+#>        Y VECTOR
+#> site_a        0
+#> site_b        0
+#>
+#> $X.matrix.error
+#>        [,1]
+#> site_a    0
+#> site_b    0
+#>
+#> $weight.vector.error
+#>        WEIGHT VECTOR
+#> site_a             0
+#> site_b             0
+#>
+#> $offset.vector.error
+#>        OFFSET VECTOR
+#> site_a             0
+#> site_b             0
+#>
+#> $glm.overparameterized
+#>        MODEL OVERPARAMETERIZED
+#> site_a                       1
+#> site_b                       1
+#>
+#> $errorMessage
+#>        ERROR MESSAGES
+#> site_a "STUDY DATA OR APPLIED MODEL INVALID FOR THIS SOURCE"
+#> site_b "STUDY DATA OR APPLIED MODEL INVALID FOR THIS SOURCE"
+```
+
+For site-specific fits, select each connection. Preserve every site's result,
+including refusals. With adequate cohorts, `ds.glmSLMA()` also supports separate
+fits and meta-analysis.
+
+
+``` r
+site_a_fit <- dsBaseClient::ds.glm(
+  formula = "linked$original_firstorder_Mean ~ 1",
+  family = "gaussian",
+  datasources = conns["site_a"]
+)
+#> Warning: glm.fit: algorithm did not converge
+site_b_fit <- dsBaseClient::ds.glm(
+  formula = "linked$original_firstorder_Mean ~ 1",
+  family = "gaussian",
+  datasources = conns["site_b"]
+)
+#> Warning: glm.fit: algorithm did not converge
+site_a_fit
+#> [[1]]
+#> [1] "MODEL FITTING TERMINATED AT FIRST ITERATION:"
+#>
+#> [[2]]
+#> [1] "Any values of 1 in the following tables denote potential disclosure risks"
+#>
+#> [[3]]
+#> [1] "please use the argument <datasources> to include only valid studies."
+#>
+#> [[4]]
+#> [1] "Errors by study are as follows:"
+#>
+#> $y.vector.error
+#>        Y VECTOR
+#> site_a        0
+#>
+#> $X.matrix.error
+#>        [,1]
+#> site_a    0
+#>
+#> $weight.vector.error
+#>        WEIGHT VECTOR
+#> site_a             0
+#>
+#> $offset.vector.error
+#>        OFFSET VECTOR
+#> site_a             0
+#>
+#> $glm.overparameterized
+#>        MODEL OVERPARAMETERIZED
+#> site_a                       1
+#>
+#> $errorMessage
+#>        ERROR MESSAGES
+#> site_a "STUDY DATA OR APPLIED MODEL INVALID FOR THIS SOURCE"
+site_b_fit
+#> [[1]]
+#> [1] "MODEL FITTING TERMINATED AT FIRST ITERATION:"
+#>
+#> [[2]]
+#> [1] "Any values of 1 in the following tables denote potential disclosure risks"
+#>
+#> [[3]]
+#> [1] "please use the argument <datasources> to include only valid studies."
+#>
+#> [[4]]
+#> [1] "Errors by study are as follows:"
+#>
+#> $y.vector.error
+#>        Y VECTOR
+#> site_b        0
+#>
+#> $X.matrix.error
+#>        [,1]
+#> site_b    0
+#>
+#> $weight.vector.error
+#>        WEIGHT VECTOR
+#> site_b             0
+#>
+#> $offset.vector.error
+#>        OFFSET VECTOR
+#> site_b             0
+#>
+#> $glm.overparameterized
+#>        MODEL OVERPARAMETERIZED
+#> site_b                       1
+#>
+#> $errorMessage
+#>        ERROR MESSAGES
+#> site_b "STUDY DATA OR APPLIED MODEL INVALID FOR THIS SOURCE"
+```
+
+Add clinical covariates only when the real clinical table and sample size support
+them. This sample has no invented outcomes. [Recover a run](recovering-runs.html)
+after reconnecting instead of resubmitting because a polling call timed out.

@@ -1,0 +1,155 @@
+---
+title: "Recovering runs after login"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Recovering runs after login}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+These are actual DSLite results on six distinct pinned public patients, three
+per demonstration site. `conns` is your authenticated DSI connection list; the
+administrator registered `images` and a normal `clinical` table. All code below
+is analyst code after login. The usual dsBase gates apply. Demonstration site
+names describe software partitions, not participation by source hospitals.
+
+Submit a radiomics run and wait for validated publication. If a wait times out in
+your analysis, work continues: poll or recover that same run.
+
+
+``` r
+study <- dsImagingClient::ds.imaging.open(datasources = conns, resource = "images")
+plan <- study$radiomics(masks = "masks", profile = "demo_ct_firstorder_v1")
+plan$check()
+#> Imaging plan: ready
+#>   Scientific settings agree: TRUE | Runtime identities agree: TRUE
+#>    site    capability configured installed validated enabled model_ready ready
+#>  site_a radiomics-cpu       TRUE      TRUE      TRUE    TRUE        TRUE  TRUE
+#>  site_b radiomics-cpu       TRUE      TRUE      TRUE    TRUE        TRUE  TRUE
+#>  reason_code               profile
+#>        ready demo_ct_firstorder_v1
+#>        ready demo_ct_firstorder_v1
+#>                                    effective_settings_fingerprint
+#>  fe8a2ed5be6d2cbee246bd164a3d1ae4c4c0a07314b0bf8c7cf58b12e864443c
+#>  fe8a2ed5be6d2cbee246bd164a3d1ae4c4c0a07314b0bf8c7cf58b12e864443c
+#>                                               runtime_fingerprint
+#>  78a45c1aedeb639deaeddc8eb7d88f73d400061463efd27fe351ea30aa696420
+#>  78a45c1aedeb639deaeddc8eb7d88f73d400061463efd27fe351ea30aa696420
+run <- plan$submit()
+run$wait(timeout = 300)
+saved_reference <- run$reference()
+names(saved_reference)
+#> [1] "schema"                          "operation"
+#> [3] "profile"                         "tracking_ids"
+#> [5] "effective_settings_fingerprints" "runtime_fingerprints"
+```
+
+Save the plain reference in your analysis record. It contains public tracking IDs,
+profile and scientific/runtime hashes. Never serialize live study/run closures:
+they retain authenticated connections. A sealed runtime hash cannot change.
+
+Reconnect using the same login table and public site names. `logins` is the table
+used for your initial login, not new server configuration.
+
+
+``` r
+study$close()
+DSI::datashield.logout(conns)
+conns <- DSI::datashield.login(logins, assign = TRUE, symbol = "clinical")
+fresh <- dsImagingClient::ds.imaging.open(datasources = conns, resource = "images")
+recovered <- fresh$recover(saved_reference)
+recovered$wait(timeout = 300)
+recovered$assign("recovered_features")
+dsBaseClient::ds.colnames("recovered_features", datasources = conns)
+#> $site_a
+#>  [1] "patient_id"
+#>  [2] "original_firstorder_10Percentile"
+#>  [3] "original_firstorder_90Percentile"
+#>  [4] "original_firstorder_Energy"
+#>  [5] "original_firstorder_Entropy"
+#>  [6] "original_firstorder_InterquartileRange"
+#>  [7] "original_firstorder_Kurtosis"
+#>  [8] "original_firstorder_Maximum"
+#>  [9] "original_firstorder_MeanAbsoluteDeviation"
+#> [10] "original_firstorder_Mean"
+#> [11] "original_firstorder_Median"
+#> [12] "original_firstorder_Minimum"
+#> [13] "original_firstorder_Range"
+#> [14] "original_firstorder_RobustMeanAbsoluteDeviation"
+#> [15] "original_firstorder_RootMeanSquared"
+#> [16] "original_firstorder_Skewness"
+#> [17] "original_firstorder_TotalEnergy"
+#> [18] "original_firstorder_Uniformity"
+#> [19] "original_firstorder_Variance"
+#> [20] "sample_id"
+#>
+#> $site_b
+#>  [1] "patient_id"
+#>  [2] "original_firstorder_10Percentile"
+#>  [3] "original_firstorder_90Percentile"
+#>  [4] "original_firstorder_Energy"
+#>  [5] "original_firstorder_Entropy"
+#>  [6] "original_firstorder_InterquartileRange"
+#>  [7] "original_firstorder_Kurtosis"
+#>  [8] "original_firstorder_Maximum"
+#>  [9] "original_firstorder_MeanAbsoluteDeviation"
+#> [10] "original_firstorder_Mean"
+#> [11] "original_firstorder_Median"
+#> [12] "original_firstorder_Minimum"
+#> [13] "original_firstorder_Range"
+#> [14] "original_firstorder_RobustMeanAbsoluteDeviation"
+#> [15] "original_firstorder_RootMeanSquared"
+#> [16] "original_firstorder_Skewness"
+#> [17] "original_firstorder_TotalEnergy"
+#> [18] "original_firstorder_Uniformity"
+#> [19] "original_firstorder_Variance"
+#> [20] "sample_id"
+```
+
+Fresh Resource authorization must identify the same admitted collection.
+Missing/changed fingerprints fail closed; an old symbol or public ID alone cannot
+authorize data access. Shared discovery can identify available logical roots:
+
+
+``` r
+dsImagingClient::ds.imaging.jobs(datasources = conns)
+#> $site_a
+#> $site_a$items
+#>                                tracking_id    state is_done    kind
+#> 1 trk_06f6550c-bf48-4df5-8ab9-e99c75af3e98 terminal    TRUE imaging
+#> 2 trk_b048bbdd-f013-4842-a5bd-fa3593eb6199 terminal    TRUE imaging
+#> 3 trk_7198e1c1-5012-46de-9163-7a85aff6b978 terminal    TRUE imaging
+#> 4 trk_36cf5859-1e8a-45a3-9180-169ec9f03ffb terminal    TRUE imaging
+#> 5 trk_f7c0782b-6fd6-43d6-8bb0-a5e5e9ec7b1f terminal    TRUE imaging
+#>
+#> $site_a$next_cursor
+#> NULL
+#>
+#> $site_a$has_more
+#> [1] FALSE
+#>
+#> $site_a$schema
+#> [1] "root_v1"
+#>
+#>
+#> $site_b
+#> $site_b$items
+#>                                tracking_id    state is_done    kind
+#> 1 trk_b7d4b19b-a634-43f5-a44b-7846412ce551 terminal    TRUE imaging
+#> 2 trk_40ebdff7-1970-4436-8f97-0f4bacbbacc7 terminal    TRUE imaging
+#> 3 trk_bf618b31-ee61-48d8-a8a6-dda97c9635c2 terminal    TRUE imaging
+#>
+#> $site_b$next_cursor
+#> NULL
+#>
+#> $site_b$has_more
+#> [1] FALSE
+#>
+#> $site_b$schema
+#> [1] "root_v1"
+```
+
+The default shared policy exposes coarse logical workflows to co-tenants;
+scoped policy disables that surface. The catalogue contains no private execution
+children, patient rows, logs or credentials. See the
+[dsHPCClient observer](https://github.com/isglobal-brge/dsHPCClient).

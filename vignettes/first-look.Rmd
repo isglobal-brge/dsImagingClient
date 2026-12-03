@@ -1,0 +1,143 @@
+---
+title: "First look and QC"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{First look and QC}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+These are actual DSLite results on six distinct pinned public patients, three
+per demonstration site. `conns` is your authenticated DSI connection list; the
+administrator registered `images` and a normal `clinical` table. All code below
+is analyst code after login. The usual dsBase gates apply. Demonstration site
+names describe software partitions, not participation by source hospitals.
+
+Open the Resource and inspect the released schema. Explicit `newobj` makes the
+handle available to direct client functions as `img`.
+
+
+``` r
+study <- dsImagingClient::ds.imaging.open(
+  datasources = conns,
+  resource = "images",
+  newobj = "img"
+)
+metadata <- study$metadata(type = "both")
+metadata$Combined[c("Nstudies", "n_samples", "n_privacy_units")]
+#> $Nstudies
+#> [1] 2
+#>
+#> $n_samples
+#> [1] 6
+#>
+#> $n_privacy_units
+#> [1] 6
+```
+
+Discover public asset aliases and validate admission. Neither call returns images,
+individual metadata rows or source paths.
+
+
+``` r
+study$assets(type = "both")
+#> $Study.Specific
+#> $Study.Specific$site_a
+#>          name       type
+#> images images image_root
+#> masks   masks  mask_root
+#>
+#> $Study.Specific$site_b
+#>          name       type
+#> images images image_root
+#> masks   masks  mask_root
+#>
+#>
+#> $Combined
+#>    study   name       type
+#> 1 site_a images image_root
+#> 2 site_a  masks  mask_root
+#> 3 site_b images image_root
+#> 4 site_b  masks  mask_root
+dsImagingClient::ds.imaging.validate(handle = "img", datasources = conns)
+#> $site_a
+#> $site_a$valid
+#> [1] TRUE
+#>
+#> $site_a$errors
+#> character(0)
+#>
+#> $site_a$warnings
+#> [1] "validation_warning"
+#>
+#> $site_a$asset_status
+#>                  name       type valid
+#> collection collection collection  TRUE
+#>
+#>
+#> $site_b
+#> $site_b$valid
+#> [1] TRUE
+#>
+#> $site_b$errors
+#> character(0)
+#>
+#> $site_b$warnings
+#> [1] "validation_warning"
+#>
+#> $site_b$asset_status
+#>                  name       type valid
+#> collection collection collection  TRUE
+```
+
+Compute QC and assign one row per patient at each server. Waiting includes
+publication; a worker finishing is not sufficient.
+
+
+``` r
+qc <- dsImagingClient::ds.imaging.qc.metrics(handle = "img", datasources = conns)
+qc$wait(timeout = 300)
+qc$assign("quality")
+dsBaseClient::ds.colnames("quality", datasources = conns)
+#> $site_a
+#>  [1] "patient_id"     "size"           "spacing"        "slice_count"
+#>  [5] "voxel_size_mm3" "image_min"      "image_max"      "image_mean"
+#>  [9] "image_std"      "sample_id"
+#>
+#> $site_b
+#>  [1] "patient_id"     "size"           "spacing"        "slice_count"
+#>  [5] "voxel_size_mm3" "image_min"      "image_max"      "image_mean"
+#>  [9] "image_std"      "sample_id"
+```
+
+Compare site image-intensity means with dsBase. A withheld result stays withheld;
+assignment is not permission to download rows. Different CT protocols require
+scientific interpretation before comparing these means.
+
+
+``` r
+dsBaseClient::ds.mean("quality$image_mean", type = "both", datasources = conns)
+#> $Mean.by.Study
+#>        EstimatedMean Nmissing Nvalid Ntotal
+#> site_a     -831.4027        0      3      3
+#> site_b     -663.5428        0      3      3
+#>
+#> $Global.Mean
+#>                 EstimatedMean Nmissing Nvalid Ntotal
+#> studiesCombined     -747.4728        0      6      6
+#>
+#> $Nstudies
+#> [1] 2
+#>
+#> $ValidityMessage
+#>        ValidityMessage
+#> site_a "VALID ANALYSIS"
+#> site_b "VALID ANALYSIS"
+```
+
+Samples come from [LCTSC](https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08)
+(CC BY 3.0), [NSCLC-Radiomics](https://doi.org/10.7937/K9/TCIA.2015.PF0M9REI)
+(CC BY-NC 3.0), and [Pediatric-CT-SEG](https://doi.org/10.7937/TCIA.X0H0-1706)
+(CC BY 4.0). The downloader verifies every archive member's bytes and SHA-256.
+Clinical linkage uses the real public collection name only; no outcomes or ages
+were invented. Continue with [radiomics](radiomics-models.html).

@@ -5,3 +5,11 @@
 
 ^[.]git$
 ^[.]validation$
+
+^_pkgdown[.]yml$
+
+^site$
+
+^vignettes/.*[.]orig$
+
+^tools/articles$

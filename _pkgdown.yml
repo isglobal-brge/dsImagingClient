@@ -1,10 +1,91 @@
 url: https://isglobal-brge.github.io/dsImagingClient/
-
 template:
   bootstrap: 5
-
-articles:
-- title: Federated imaging demos
+destination: site
+reference:
+- title: 'Analyst: open, discover and assign'
   contents:
-  - lung1-federated-radiomics
-  - imaging-demo-validation
+  - ds.imaging.aliases
+  - ds.imaging.assets
+  - ds.imaging.assign
+  - ds.imaging.capabilities
+  - ds.imaging.catalog
+  - ds.imaging.check_exists
+  - ds.imaging.datasets
+  - ds.imaging.destroy
+  - ds.imaging.feature_view.destroy
+  - ds.imaging.init
+  - ds.imaging.lineage
+  - ds.imaging.metadata
+  - ds.imaging.models
+  - ds.imaging.open
+  - ds.imaging.reference
+  - ds.imaging.validate
+  - ds.imaging.workflow.destroy
+- title: 'Analyst: image preparation, QC and other modalities'
+  contents:
+  - ds.imaging.asset
+  - ds.imaging.dicom.convert
+  - ds.imaging.feature_view
+  - ds.imaging.load_asset
+  - ds.imaging.mask.operation
+  - ds.imaging.masks
+  - ds.imaging.preprocess
+  - ds.imaging.qc.metrics
+  - ds.imaging.qc.visuals
+  - ds.imaging.rt.convert
+  - ds.imaging.rt.dose
+  - ds.imaging.spatial.process
+  - ds.imaging.wsi.tile
+- title: 'Analyst: features and models'
+  contents:
+  - ds.imaging.embeddings.extract
+  - ds.imaging.foundation_model
+  - ds.imaging.radiomics.collection_cancel
+  - ds.imaging.radiomics.collection_publish
+  - ds.imaging.radiomics.collection_recover
+  - ds.imaging.radiomics.collection_status
+  - ds.imaging.radiomics.extract
+  - ds.imaging.radiomics.features
+  - ds.imaging.radiomics.process_collection
+  - ds.imaging.radiomics.profile.aerts_signature
+  - ds.imaging.radiomics.profile.demo_ct_firstorder
+  - ds.imaging.radiomics.profile.force2d
+  - ds.imaging.radiomics.profile.ibsi_ct_3d
+  - ds.imaging.radiomics.profile.ibsi_mr_3d
+  - ds.imaging.radiomics.profile.voxel_firstorder
+- title: 'Operator: optional administration'
+  contents:
+  - ds.imaging.install_model
+- title: 'Analyst: recovery and observation'
+  contents:
+  - ds.imaging.job.status
+  - ds.imaging.jobs
+  - ds.imaging.workflow.recover
+  - ds.imaging.workflow.status
+- title: 'Analyst: dsBase summaries'
+  contents:
+  - ds.imaging.label_distribution
+  - ds.imaging.labels
+  - ds.imaging.mean
+  - ds.imaging.summary
+- title: 'Analyst: segmentation and agreement'
+  contents:
+  - ds.imaging.radiomics.segment_and_extract
+  - ds.imaging.segment
+  - ds.imaging.segmentation.metrics
+  - ds.imaging.segmenter.ct_lung_threshold
+  - ds.imaging.segmenter.existing_mask
+  - ds.imaging.segmenter.lungmask
+  - ds.imaging.segmenter.monai_bundle
+  - ds.imaging.segmenter.nnunet
+  - ds.imaging.segmenter.totalsegmentator
+  - ds.imaging.segmenter.totalsegmentator_v1
+articles:
+- title: Analyst tutorials on public data
+  contents:
+  - first-look
+  - radiomics-models
+  - segmentation-metrics
+  - foundation-embeddings
+  - recovering-runs

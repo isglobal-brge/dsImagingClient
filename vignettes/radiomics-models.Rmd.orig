@@ -1,0 +1,104 @@
+---
+title: "Radiomics to pooled and split dsBase models"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Radiomics to pooled and split dsBase models}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+These are actual DSLite results on six distinct pinned public patients, three
+per demonstration site. `conns` is your authenticated DSI connection list; the
+administrator registered `images` and a normal `clinical` table. All code below
+is analyst code after login. The usual dsBase gates apply. Demonstration site
+names describe software partitions, not participation by source hospitals.
+
+The `masks` asset contains reviewed public references: both lung contours at the
+first site, tumour/liver ROIs at the second. Pooling here illustrates the API;
+it is not a comparable organ analysis. Harmonize ROI definitions, acquisition
+and settings before scientific inference.
+
+```{r radiomics-plan}
+study <- dsImagingClient::ds.imaging.open(
+  datasources = conns,
+  resource = "images",
+  newobj = "img"
+)
+plan <- study$radiomics(
+  masks = "masks",
+  profile = "demo_ct_firstorder_v1",
+  settings = list(bin_width = 25)
+)
+plan$check()
+```
+
+Submit the checked settings, wait for complete publication and assign features.
+Scientific fingerprints must agree; visible runtime differences need assessment.
+
+```{r radiomics-submit}
+run <- plan$submit()
+run$wait(timeout = 300)
+run$assign("features")
+dsBaseClient::ds.colnames("features", datasources = conns)
+```
+
+Join the clinical table on its unique patient key. Repeated scans use
+`scans = "first"` by default; `"mean"` and `"error"` are explicit alternatives.
+
+```{r radiomics-join}
+dsBaseClient::ds.merge(
+  x.name = "features",
+  y.name = "clinical",
+  by.x.names = "patient_id",
+  by.y.names = "patient_id",
+  newobj = "linked",
+  datasources = conns
+)
+dsBaseClient::ds.dim("linked", type = "both", datasources = conns)
+```
+
+`combine` pools released sufficient statistics, `split` keeps site-specific
+means, and `both` returns both. No patient rows are collected by the client.
+
+```{r radiomics-means}
+dsBaseClient::ds.mean("linked$original_firstorder_Mean", type = "combine", datasources = conns)
+dsBaseClient::ds.mean("linked$original_firstorder_Mean", type = "split", datasources = conns)
+dsBaseClient::ds.mean("linked$original_firstorder_Mean", type = "both", datasources = conns)
+```
+
+Fit a pooled intercept-only Gaussian model with dsBase. At three patients per
+site, even one parameter exceeds `0.33 * 3`; the actual refusal is retained.
+More patients, not weaker gates or duplicate rows, are needed. This is not a
+prognostic model.
+
+```{r radiomics-pooled}
+pooled <- dsBaseClient::ds.glm(
+  formula = "linked$original_firstorder_Mean ~ 1",
+  family = "gaussian",
+  datasources = conns
+)
+pooled
+```
+
+For site-specific fits, select each connection. Preserve every site's result,
+including refusals. With adequate cohorts, `ds.glmSLMA()` also supports separate
+fits and meta-analysis.
+
+```{r radiomics-split}
+site_a_fit <- dsBaseClient::ds.glm(
+  formula = "linked$original_firstorder_Mean ~ 1",
+  family = "gaussian",
+  datasources = conns["site_a"]
+)
+site_b_fit <- dsBaseClient::ds.glm(
+  formula = "linked$original_firstorder_Mean ~ 1",
+  family = "gaussian",
+  datasources = conns["site_b"]
+)
+site_a_fit
+site_b_fit
+```
+
+Add clinical covariates only when the real clinical table and sample size support
+them. This sample has no invented outcomes. [Recover a run](recovering-runs.html)
+after reconnecting instead of resubmitting because a polling call timed out.

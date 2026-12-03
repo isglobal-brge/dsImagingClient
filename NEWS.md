@@ -1,3 +1,19 @@
+# dsImagingClient 0.7.0: analyst migration
+
+* Use `ds.imaging.open()` and the plan/check/submit/wait/assign lifecycle.
+  Success is published, not merely worker completion. `datasources` and `newobj`
+  follow dsBase conventions; compatibility positional calls remain supported.
+* Patient data frames include a join key and explicit repeated-scan policy.
+  Replace imaging-specific evaluation/ROI registration with ordinary dsBase or
+  dsSurvival methods. Standard means support combine/split/both.
+* Save `run$reference()` rather than live authenticated closures. Reopen the exact
+  authorized Resource after login and recover by public tracking IDs and hashes.
+* The study defaults to Aerts v2; the explicit historical Aerts constructor keeps
+  v1 by default. Profiles select features and are not fitted prognostic models.
+* The historical LUNG1 and synthetic validation articles are replaced by five
+  analyst tutorials generated from pinned public samples; historical results are
+  not represented as a new acceptance run.
+
 # Plug-and-play patient tables (development 0.7.0, 2026-12-03)
 
 * Add an analyst-only released-collection example: open the registered Resource,
@@ -26,7 +42,7 @@
 
 Earlier entries below describe historical behavior superseded by this change.
 
-# dsImagingClient 0.7.0 (unreleased)
+# Earlier 0.7.0 development snapshots (superseded)
 
 * Preserve the analyst API while migrating server execution and shared observation
   to dsHPC/dsHPCClient 0.5.0. No runner, job-spec, image, mount or key argument is
