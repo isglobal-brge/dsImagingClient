@@ -1,5 +1,9 @@
 # dsImagingClient 0.7.0: analyst migration
 
+* `run$wait()` returns successfully only when every site reports `PUBLISHED`.
+  Older `FINISHED`/`ACTIVE` completion flags keep polling; terminal failures name
+  the affected sites. Update the server flavour with the matching collection
+  finalization fix; analyst scripts and saved run references stay compatible.
 * All study capabilities now use plans: `study$foundation_model()` and
   `study$segmentation()` share radiomics' check, submit, wait, assign and recovery
   semantics. Submission rechecks scientific agreement and pins it on the server.

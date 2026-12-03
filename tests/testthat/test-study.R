@@ -57,6 +57,24 @@ local_study_fixture <- function(sites = c("site_a", "site_b"),
   state
 }
 
+test_that("wait requires publication on every site, not a legacy completion flag", {
+  state <- local_study_fixture()
+  run <- ds.imaging.open(state$conns, "images")$radiomics(masks = "masks")$submit()
+  for (site in names(state$status)) {
+    state$status[[site]]$state <- "PUBLISHED"
+    state$status[[site]]$is_done <- TRUE
+    state$status[[site]]$asset_id <- paste0("asset_", strrep("c", 32))
+  }
+  for (legacy_state in c("FINISHED", "ACTIVE")) {
+    state$status$site_a$state <- legacy_state
+    expect_error(run$wait(timeout = 0), "timed out")
+  }
+  state$status$site_a$state <- "FAILED"
+  expect_error(run$wait(timeout = 0), "failed or was cancelled on: site_a")
+  state$status$site_a$state <- "PUBLISHED"
+  expect_identical(run$wait(timeout = 0), run)
+})
+
 test_that("study opens without compute and plans compare every site's science", {
   state <- local_study_fixture()
   study <- ds.imaging.open(state$conns, "images", symbol = "study")

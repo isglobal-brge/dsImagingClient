@@ -307,7 +307,8 @@ ds.imaging.open <- function(conns = NULL, resource, symbol = NULL, datasources =
       stop("Imaging workflow failed or was cancelled on: ",
         paste(names(values)[failed], collapse = ", "), ".", call. = FALSE)
     }
-    if (all(vapply(values, function(x) isTRUE(x$is_done), logical(1)))) {
+    if (all(vapply(values, function(x) isTRUE(x$is_done) &&
+        identical(x$state, "PUBLISHED"), logical(1)))) {
       return(values)
     }
     remaining <- timeout - (proc.time()[["elapsed"]] - started)
