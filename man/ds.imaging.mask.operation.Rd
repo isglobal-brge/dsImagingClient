@@ -5,7 +5,7 @@
 \title{Run mask or ROI operations}
 \usage{
 ds.imaging.mask.operation(
-  conns,
+  conns = NULL,
   dataset_id = NULL,
   operation,
   mask_asset = "masks",
@@ -20,7 +20,8 @@ ds.imaging.mask.operation(
   output_asset = paste0(mask_asset, "_", operation),
   visibility = "shared",
   alias = NULL,
-  handle = "img"
+  handle = "img",
+  datasources = NULL
 )
 }
 \arguments{
@@ -56,6 +57,8 @@ derives it from \code{handle} and verifies any supplied value.}
 \item{alias}{Character or NULL; optional asset alias.}
 
 \item{handle}{Character; initialized imaging handle (default \code{"img"}).}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 A domain-mediated workflow submission handle.

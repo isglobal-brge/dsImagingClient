@@ -4,16 +4,25 @@
 \alias{ds.imaging.assets}
 \title{List Dataset Assets}
 \usage{
-ds.imaging.assets(conns, handle = "img")
+ds.imaging.assets(
+  conns = NULL,
+  handle = "img",
+  datasources = NULL,
+  type = c("combine", "split", "both")
+)
 }
 \arguments{
 \item{conns}{DSI connections object.}
 
 \item{handle}{Character; symbol name of the imaging handle
 (default \code{"img"}).}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
+
+\item{type}{Combine, split, or both. Combined inventories retain a study column.}
 }
 \value{
-Named list of per-server data.frames.
+A combined data frame, per-site list, or Study.Specific/Combined list.
 }
 \description{
 Calls \code{imagingAssetsDS()} on each server to retrieve the names

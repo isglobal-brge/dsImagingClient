@@ -5,7 +5,7 @@
 \title{Segment images then extract radiomics features}
 \usage{
 ds.imaging.radiomics.segment_and_extract(
-  conns,
+  conns = NULL,
   dataset_id = NULL,
   image_asset = "images",
   segmenter,
@@ -15,7 +15,9 @@ ds.imaging.radiomics.segment_and_extract(
   poll_interval = 15,
   timeout = 14400,
   handle = "img",
-  symbol = NULL
+  symbol = NULL,
+  datasources = NULL,
+  newobj = NULL
 )
 }
 \arguments{
@@ -43,6 +45,10 @@ workflow is one server-owned job and does not accept client-side batches.}
 \item{handle}{Character; initialized imaging handle (default \code{"img"}).}
 
 \item{symbol}{Character or NULL; target server-side workflow symbol.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
+
+\item{newobj}{Optional assignment destination; overrides the legacy symbol argument.}
 }
 \value{
 A workflow submission when \code{timeout = 0}; otherwise its final

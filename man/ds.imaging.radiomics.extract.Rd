@@ -5,7 +5,7 @@
 \title{Extract radiomics features from a dataset}
 \usage{
 ds.imaging.radiomics.extract(
-  conns,
+  conns = NULL,
   dataset_id = NULL,
   image_asset = "images",
   mask_asset,
@@ -13,7 +13,9 @@ ds.imaging.radiomics.extract(
   visibility = "shared",
   alias = NULL,
   symbol = NULL,
-  handle = "img"
+  handle = "img",
+  datasources = NULL,
+  newobj = NULL
 )
 }
 \arguments{
@@ -37,6 +39,10 @@ shared server-side; this argument cannot alter server publication policy.}
 handle. If NULL, a temporary symbol is generated.}
 
 \item{handle}{Character; initialized imaging handle (default \code{"img"}).}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
+
+\item{newobj}{Optional assignment destination; overrides the legacy symbol argument.}
 }
 \value{
 A domain-mediated workflow submission handle.

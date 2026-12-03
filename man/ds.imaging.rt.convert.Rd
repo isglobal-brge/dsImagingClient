@@ -5,7 +5,7 @@
 \title{Convert admitted RTSTRUCT or DICOM SEG assets into masks}
 \usage{
 ds.imaging.rt.convert(
-  conns,
+  conns = NULL,
   dataset_id = NULL,
   rt_asset = "rt_struct",
   dicom_asset = "dicom",
@@ -15,7 +15,8 @@ ds.imaging.rt.convert(
   visibility = "shared",
   alias = NULL,
   handle = "img",
-  segment_numbers = NULL
+  segment_numbers = NULL,
+  datasources = NULL
 )
 }
 \arguments{
@@ -45,6 +46,8 @@ labels to convert. Mutually exclusive with \code{segment_numbers}.}
 \item{segment_numbers}{Integer vector or NULL; 1 through 128 unique DICOM
 SEG segment numbers, each between 1 and 65535. When neither selection is
 supplied, all segments are combined.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 A domain-mediated workflow submission handle.

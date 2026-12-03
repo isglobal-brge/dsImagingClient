@@ -5,7 +5,7 @@
 \title{Generate bounded server-side QC thumbnails and overlays}
 \usage{
 ds.imaging.qc.visuals(
-  conns,
+  conns = NULL,
   dataset_id = NULL,
   image_asset = "images",
   mask_asset = NULL,
@@ -16,7 +16,8 @@ ds.imaging.qc.visuals(
   visibility = "shared",
   alias = NULL,
   handle = "img",
-  max_tiles = 64L
+  max_tiles = 64L,
+  datasources = NULL
 )
 }
 \arguments{
@@ -47,6 +48,8 @@ pseudonymized server-side.}
 \item{max_tiles}{Integer; maximum thumbnails per collection (1 through 1024;
 default 64). All admitted inputs are checked, with omissions represented
 in the complete server-side output mapping.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 A domain-mediated workflow submission handle.

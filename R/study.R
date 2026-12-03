@@ -21,7 +21,11 @@
 #'   `radiomics()`, `recover()` and `close()` methods. See the package README for a complete
 #'   session and the method arguments.
 #' @export
-ds.imaging.open <- function(conns, resource, symbol = NULL) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+#' @param newobj Optional assignment destination; overrides the legacy symbol argument.
+ds.imaging.open <- function(conns = NULL, resource, symbol = NULL, datasources = NULL, newobj = NULL) {
+  if (!is.null(newobj)) symbol <- newobj
+  conns <- .imaging_connections(conns, datasources)
   conns <- .imaging_study_connections(conns)
   symbol <- symbol %||% .generate_symbol("dsIstudy")
   ds.imaging.init(conns, resource = resource, symbol = symbol)
@@ -49,13 +53,13 @@ ds.imaging.open <- function(conns, resource, symbol = NULL) {
   }
   out <- list(
     sites = names(conns),
-    metadata = function() {
+    metadata = function(type = c("combine", "split", "both")) {
       active()
-      ds.imaging.metadata(conns, handle = handle)
+      ds.imaging.metadata(conns, handle = handle, type = match.arg(type))
     },
-    assets = function() {
+    assets = function(type = c("combine", "split", "both")) {
       active()
-      ds.imaging.assets(conns, handle = handle)
+      ds.imaging.assets(conns, handle = handle, type = match.arg(type))
     },
     reference = function(symbol, asset = "images") {
       active()
@@ -331,8 +335,8 @@ ds.imaging.open <- function(conns, resource, symbol = NULL) {
     .imaging_wait_status(status, timeout, poll_interval)
     invisible(out)
   }
-  assign <- function(symbol, columns = NULL, include_metadata = FALSE,
-                     syntactic_names = FALSE) {
+  assign <- function(newobj, columns = NULL, include_metadata = FALSE,
+                     syntactic_names = FALSE, scans = "first") {
     values <- status()
     if (!all(vapply(values, function(x) isTRUE(x$is_done) &&
         x$state %in% c("PUBLISHED", "FINISHED", "ACTIVE") &&
@@ -340,9 +344,9 @@ ds.imaging.open <- function(conns, resource, symbol = NULL) {
       stop("Features are not published on every site. Use run$wait() first.",
         call. = FALSE)
     }
-    ds.imaging.load_asset(conns, asset_id = values, symbol = symbol,
+    ds.imaging.load_asset(conns, asset_id = values, symbol = newobj,
       handle = handle, columns = columns, include_metadata = include_metadata,
-      syntactic_names = syntactic_names)
+      syntactic_names = syntactic_names, scans = scans)
   }
   out <- structure(list(sites = names(conns), operation = "radiomics",
     profile = profile, status = status, result = status, wait = wait,

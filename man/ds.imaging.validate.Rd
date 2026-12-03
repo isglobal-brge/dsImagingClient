@@ -4,13 +4,15 @@
 \alias{ds.imaging.validate}
 \title{Validate Imaging Dataset}
 \usage{
-ds.imaging.validate(conns, handle = "img")
+ds.imaging.validate(conns = NULL, handle = "img", datasources = NULL)
 }
 \arguments{
 \item{conns}{DSI connections object.}
 
 \item{handle}{Character; symbol name of the imaging handle
 (default \code{"img"}).}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 Named list of per-server validation results.

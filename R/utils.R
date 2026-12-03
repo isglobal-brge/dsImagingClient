@@ -134,6 +134,19 @@
   }), error = function(e) NULL)
   if (!is.null(tracking)) out$tracking_id <- tracking
   class(out) <- c("dsimaging_domain_submission", "list")
+  submission <- out
+  out$status <- function() .imaging_status_by_site(conns, submission)
+  out$wait <- function(timeout = 240, poll_interval = 1) {
+    .imaging_wait_status(out$status, timeout, poll_interval)
+    invisible(out)
+  }
+  out$assign <- function(newobj, columns = NULL, scans = "first", syntactic_names = FALSE) {
+    values <- out$status()
+    if (!all(vapply(values, function(x) isTRUE(x$is_done) && !is.null(x$asset_id), logical(1))))
+      stop("Results are not published on every site. Use run$wait() first.", call. = FALSE)
+    ds.imaging.assign(values, newobj, columns = columns, scans = scans,
+      syntactic_names = syntactic_names, handle = request$handle, datasources = conns)
+  }
   out
 }
 
@@ -245,4 +258,11 @@
   args <- c(list(conns = conns), list(...))
   if ("errors.print" %in% names(formals(fun))) args$errors.print <- FALSE
   do.call(fun, args, quote = TRUE)
+}
+
+# The same default connection discovery used by dsBaseClient.
+.imaging_connections <- function(conns = NULL, datasources = NULL) {
+  if (!is.null(conns) && !is.null(datasources) && !identical(conns, datasources))
+    stop("Specify datasources once (conns is a compatibility alias).", call. = FALSE)
+  conns %||% datasources %||% DSI::datashield.connections_find()
 }

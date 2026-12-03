@@ -41,11 +41,9 @@ The 0.6.1 voxel capability is reinstated with real voxel execution. For maps use
 `profile = "voxel_map_firstorder:v1"`, with `settings = list(kernel_radius = 2,
 voxel_batch = 256, parameters = list(featureClass = list(firstorder = "Mean")))`.
 After completion, `ds.imaging.reference(conns, "maps", asset = run$status())`
-assigns an opaque reference for approved downstream server processes. Maps and
-per-patient ROI measurements never become client data or assignable tables.
-`ds.imaging.maps.summary(conns, "approved_roi")` requests a protocol separately
-frozen by the administrator. The server's `inst/doc/voxel-maps.md` documents all
-options, resource caps, disclosure gates and migration.
+assigns an opaque reference for approved downstream server processes.
+`run$assign("roi")` assigns per-patient mean/q25/q50/q75 columns at the servers;
+use `ds.mean` and `ds.quantileMean` on those columns. No ROI protocol is registered.
 
 `run$status()` and `run$result()` always return named lists by site, even for
 one site. `wait()` polls the same server lifecycle and includes complete-roster
@@ -55,13 +53,37 @@ Call `run$wait()` again or save the public reference and reconnect later.
 `assign()` returns invisibly TRUE after assigning every site's feature table.
 No feature rows, patient IDs, images or private execution children are returned.
 
-Optional `assign()` arguments are `columns`, `include_metadata` and
-`syntactic_names`. `include_metadata = TRUE` adds only the manifest-declared
-label. An explicit authorized clinical-table join is available through
-`ds.imaging.feature_view()`; arbitrary clinical metadata is not joined
-implicitly. Downstream methods must apply their own patient-aware disclosure
-controls. Reuse is for complete admitted collections, with continuation inside
-a generation; cross-workflow patient-level reuse is deliberately disabled.
+`assign()` accepts `columns`, `include_metadata`, `syntactic_names`, and `scans`.
+The patient key is always present. Default `scans="first"` selects the smallest
+sample ID per patient; `"mean"` averages numeric measurements and `"error"`
+requires a single scan. Join Opal clinical tables with ordinary `ds.merge`.
+All statistics then use dsBase/dsSurvival's usual controls.
+
+See [the analyst script](inst/examples/plug-and-play.R) for login, segmentation,
+radiomics, voxel maps, foundation embeddings, clinical joins, logistic and Cox
+models, client meta-analysis and Dice summaries. The script accepts DSOpal or
+DSLite login data; setup is separate in the server integration harness.
+
+| dsBaseClient function | Imaging equivalent / use |
+| --- | --- |
+| ASSIGN / `ds.dataFrame` | `run$assign(newobj)` / `ds.imaging.assign(x,newobj)` |
+| `ds.merge` | use `ds.merge` on the assigned patient key |
+| `ds.mean` | `ds.imaging.mean` (identical result) |
+| `ds.quantileMean` | `ds.imaging.quantileMean` (identical split/combine; both wraps them) |
+| `ds.dim` | `ds.imaging.dim` (identical result) |
+| `ds.colnames` | `ds.imaging.colnames` (split identical; combine unions names) |
+| `ds.summary` | `ds.imaging.summary(x)`; NULL describes the image resource |
+| `ds.table` | `ds.imaging.table` (identical result) |
+| `ds.glm`, `ds.auc` | call the standard functions on assigned columns |
+| `ds.dataFrameSubset` | call directly, including for 4096-column embeddings |
+| dsSurvivalClient `ds.coxph.SLMA`, `ds.survfit` | call directly after `ds.merge` |
+
+Resource inventories combine public descriptors with a `study` column.
+Every imaging summary accepts `type=c("combine","split","both")`. Wrappers
+use dsBaseClient pooling; pooled quantiles are weighted approximations. For
+upstream APIs lacking both, the combined result has `Study.Specific` and
+`Combined` components. `datasources=NULL` discovers DSI connections; `newobj`
+names assigned objects. Old positional `conns`/`symbol` remain supported.
 
 ## Recover after a fresh login
 

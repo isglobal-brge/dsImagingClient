@@ -15,7 +15,9 @@
 #' @param task Character; model/task name (e.g. "total", "R231").
 #' @return Named list with install status and manifest SHA-256 per server.
 #' @export
-ds.imaging.install_model <- function(conns, admin_key, provider, task) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.install_model <- function(conns = NULL, admin_key, provider, task, datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   key_enc <- .ds_encode(list(.admin_key = admin_key))
   results <- .ds_safe_aggregate(conns,
     expr = call("imagingInstallModelDS", key_enc, provider, task))
@@ -39,7 +41,9 @@ ds.imaging.install_model <- function(conns, admin_key, provider, task) {
 #' @return Named list with per-server model listings containing `provider`,
 #'   `task`, `ready`, and `manifest_sha256`. A false `ready` value prevents use.
 #' @export
-ds.imaging.models <- function(conns) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.models <- function(conns = NULL, datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   .ds_safe_aggregate(conns,
     expr = call("imagingListModelsDS"))
 }

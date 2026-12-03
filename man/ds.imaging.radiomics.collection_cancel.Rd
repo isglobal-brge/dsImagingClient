@@ -5,10 +5,11 @@
 \title{Cancel a running collection workflow (admin only)}
 \usage{
 ds.imaging.radiomics.collection_cancel(
-  conns,
+  conns = NULL,
   symbol,
   admin_key,
-  reason = "Cancelled by admin"
+  reason = "Cancelled by admin",
+  datasources = NULL
 )
 }
 \arguments{
@@ -20,6 +21,8 @@ ds.imaging.radiomics.collection_cancel(
 \code{DSHPC_ADMIN_KEY} on the server.}
 
 \item{reason}{Character; cancellation reason.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 A disclosure-controlled list containing only the coarse cancellation

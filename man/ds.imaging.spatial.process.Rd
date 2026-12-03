@@ -5,7 +5,7 @@
 \title{Run spatial image operations}
 \usage{
 ds.imaging.spatial.process(
-  conns,
+  conns = NULL,
   dataset_id = NULL,
   image_asset = "images",
   operations = c("resample"),
@@ -16,7 +16,8 @@ ds.imaging.spatial.process(
   output_asset = "spatial_images",
   visibility = "shared",
   alias = NULL,
-  handle = "img"
+  handle = "img",
+  datasources = NULL
 )
 }
 \arguments{
@@ -45,6 +46,8 @@ derives it from \code{handle} and verifies any supplied value.}
 \item{alias}{Character or NULL; optional asset alias.}
 
 \item{handle}{Character; initialized imaging handle (default \code{"img"}).}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 A domain-mediated workflow submission handle.

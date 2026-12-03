@@ -4,12 +4,18 @@
 \alias{ds.imaging.radiomics.collection_publish}
 \title{Publish a completed collection workflow}
 \usage{
-ds.imaging.radiomics.collection_publish(conns, symbol)
+ds.imaging.radiomics.collection_publish(
+  conns = NULL,
+  symbol,
+  datasources = NULL
+)
 }
 \arguments{
 \item{conns}{DSI connections object.}
 
 \item{symbol}{Character; server-side collection workflow symbol.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 A list containing \code{state} and \code{asset_id}; or a named list

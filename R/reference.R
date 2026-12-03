@@ -14,8 +14,12 @@
 #' @param handle Initialized imaging handle symbol.
 #' @return Invisibly TRUE; no image bytes or reference bearer are returned.
 #' @export
-ds.imaging.reference <- function(conns, symbol = "images_ref", asset = "images",
-                                 handle = "img") {
+#' @param datasources DSI connections; NULL discovers the default connections.
+#' @param newobj Optional assignment destination; overrides the legacy symbol argument.
+ds.imaging.reference <- function(conns = NULL, symbol = "images_ref", asset = "images",
+                                 handle = "img", datasources = NULL, newobj = NULL) {
+  if (!is.null(newobj)) symbol <- newobj
+  conns <- .imaging_connections(conns, datasources)
   conns <- .imaging_study_connections(conns)
   symbol <- .imaging_validate_symbol(symbol)
   handle <- .imaging_validate_symbol(handle)

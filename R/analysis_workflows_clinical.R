@@ -20,13 +20,15 @@
 #' @param handle Character; initialized imaging handle (default \code{"img"}).
 #' @return A domain-mediated workflow submission handle.
 #' @export
-ds.imaging.dicom.convert <- function(conns, dataset_id = NULL,
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.dicom.convert <- function(conns = NULL, dataset_id = NULL,
                                      dicom_asset = "dicom",
                                      output_asset = "nifti_images",
                                      converter = "simpleitk",
                                      visibility = "shared",
                                      alias = NULL,
-                                     handle = "img") {
+                                     handle = "img", datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   config <- .compact_list(list(
     dicom_asset = dicom_asset,
     converter = converter
@@ -58,7 +60,8 @@ ds.imaging.dicom.convert <- function(conns, dataset_id = NULL,
 #' @param handle Character; initialized imaging handle (default \code{"img"}).
 #' @return A domain-mediated workflow submission handle.
 #' @export
-ds.imaging.preprocess <- function(conns, dataset_id = NULL,
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.preprocess <- function(conns = NULL, dataset_id = NULL,
                                   image_asset = "images",
                                   operations = c("float32"),
                                   spacing = NULL,
@@ -67,7 +70,8 @@ ds.imaging.preprocess <- function(conns, dataset_id = NULL,
                                   output_asset = "preprocessed_images",
                                   visibility = "shared",
                                   alias = NULL,
-                                  handle = "img") {
+                                  handle = "img", datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   config <- .compact_list(list(
     image_asset = image_asset,
     operations = paste(operations, collapse = ","),
@@ -106,7 +110,8 @@ ds.imaging.preprocess <- function(conns, dataset_id = NULL,
 #' @param handle Character; initialized imaging handle (default \code{"img"}).
 #' @return A domain-mediated workflow submission handle.
 #' @export
-ds.imaging.mask.operation <- function(conns, dataset_id = NULL, operation,
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.mask.operation <- function(conns = NULL, dataset_id = NULL, operation,
                                       mask_asset = "masks",
                                       mask_b_asset = NULL,
                                       reference_asset = "images",
@@ -119,7 +124,8 @@ ds.imaging.mask.operation <- function(conns, dataset_id = NULL, operation,
                                       output_asset = paste0(mask_asset, "_", operation),
                                       visibility = "shared",
                                       alias = NULL,
-                                      handle = "img") {
+                                      handle = "img", datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   config <- .compact_list(list(
     operation = operation,
     mask_asset = mask_asset,
@@ -155,16 +161,20 @@ ds.imaging.mask.operation <- function(conns, dataset_id = NULL, operation,
 #' @param handle Character; initialized imaging handle (default \code{"img"}).
 #' @return A domain-mediated workflow submission handle.
 #' @export
-ds.imaging.qc.metrics <- function(conns, dataset_id = NULL,
+#' @param datasources DSI connections; NULL discovers the default connections.
+#' @param reference_mask_asset Optional reference mask asset for Dice and HD95.
+ds.imaging.qc.metrics <- function(conns = NULL, dataset_id = NULL,
                                   image_asset = "images",
                                   mask_asset = NULL,
                                   output_asset = "imaging_qc",
                                   visibility = "shared",
                                   alias = NULL,
-                                  handle = "img") {
+                                  handle = "img", reference_mask_asset = NULL, datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   config <- .compact_list(list(
     image_asset = image_asset,
-    mask_asset = mask_asset
+    mask_asset = mask_asset,
+    reference_mask_asset = reference_mask_asset
   ))
   job <- .imaging_asset_job(dataset_id, label_tag = "qc_metrics",
     runner = "imaging_qc_metrics", config = config,
@@ -199,7 +209,8 @@ ds.imaging.qc.metrics <- function(conns, dataset_id = NULL,
 #'   supplied, all segments are combined.
 #' @return A domain-mediated workflow submission handle.
 #' @export
-ds.imaging.rt.convert <- function(conns, dataset_id = NULL,
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.rt.convert <- function(conns = NULL, dataset_id = NULL,
                                   rt_asset = "rt_struct",
                                   dicom_asset = "dicom",
                                   reference_asset = "images",
@@ -208,7 +219,8 @@ ds.imaging.rt.convert <- function(conns, dataset_id = NULL,
                                   visibility = "shared",
                                   alias = NULL,
                                   handle = "img",
-                                  segment_numbers = NULL) {
+                                  segment_numbers = NULL, datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   if (!identical(reference_asset, "images")) {
     stop("reference_asset must remain images; use dicom_asset for the mapped reference series.",
          call. = FALSE)
@@ -278,7 +290,8 @@ ds.imaging.rt.convert <- function(conns, dataset_id = NULL,
 #'   when selecting different values; the same asset/value pair cannot repeat.
 #' @return A domain-mediated workflow submission handle.
 #' @export
-ds.imaging.rt.dose <- function(conns, dataset_id = NULL,
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.rt.dose <- function(conns = NULL, dataset_id = NULL,
                                dose_asset = "rt_dose",
                                plan_asset = "rt_plan",
                                mask_asset = NULL,
@@ -288,7 +301,8 @@ ds.imaging.rt.dose <- function(conns, dataset_id = NULL,
                                handle = "img",
                                roi_labels = NULL,
                                mask_labels = NULL,
-                               mask_assets = NULL) {
+                               mask_assets = NULL, datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   labelled <- !is.null(roi_labels) || !is.null(mask_labels) ||
     !is.null(mask_assets)
   if (labelled) {
@@ -361,7 +375,8 @@ ds.imaging.rt.dose <- function(conns, dataset_id = NULL,
 #' @param handle Character; initialized imaging handle (default \code{"img"}).
 #' @return A domain-mediated workflow submission handle.
 #' @export
-ds.imaging.qc.visuals <- function(conns, dataset_id = NULL,
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.qc.visuals <- function(conns = NULL, dataset_id = NULL,
                                   image_asset = "images",
                                   mask_asset = NULL,
                                   max_size = 192L,
@@ -371,7 +386,8 @@ ds.imaging.qc.visuals <- function(conns, dataset_id = NULL,
                                   visibility = "shared",
                                   alias = NULL,
                                   handle = "img",
-                                  max_tiles = 64L) {
+                                  max_tiles = 64L, datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   config <- .compact_list(list(
     image_asset = image_asset,
     mask_asset = mask_asset,
@@ -410,7 +426,8 @@ ds.imaging.qc.visuals <- function(conns, dataset_id = NULL,
 #' @param handle Character; initialized imaging handle (default \code{"img"}).
 #' @return A domain-mediated workflow submission handle.
 #' @export
-ds.imaging.spatial.process <- function(conns, dataset_id = NULL,
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.spatial.process <- function(conns = NULL, dataset_id = NULL,
                                        image_asset = "images",
                                        operations = c("resample"),
                                        mask_asset = NULL,
@@ -420,7 +437,8 @@ ds.imaging.spatial.process <- function(conns, dataset_id = NULL,
                                        output_asset = "spatial_images",
                                        visibility = "shared",
                                        alias = NULL,
-                                       handle = "img") {
+                                       handle = "img", datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   config <- .compact_list(list(
     image_asset = image_asset,
     operations = paste(operations, collapse = ","),
@@ -457,7 +475,8 @@ ds.imaging.spatial.process <- function(conns, dataset_id = NULL,
 #' @param handle Character; initialized imaging handle (default \code{"img"}).
 #' @return A domain-mediated workflow submission handle.
 #' @export
-ds.imaging.wsi.tile <- function(conns, dataset_id = NULL, wsi_asset = "wsi",
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.wsi.tile <- function(conns = NULL, dataset_id = NULL, wsi_asset = "wsi",
                                 tile_size = 512L,
                                 stride = tile_size,
                                 max_tiles = 2048L,
@@ -466,7 +485,8 @@ ds.imaging.wsi.tile <- function(conns, dataset_id = NULL, wsi_asset = "wsi",
                                 output_asset = "wsi_tiles",
                                 visibility = "shared",
                                 alias = NULL,
-                                handle = "img") {
+                                handle = "img", datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   config <- .compact_list(list(wsi_asset = wsi_asset, tile_size = tile_size,
     stride = stride, max_tiles = max_tiles, tissue_threshold = tissue_threshold,
     write_tiles = write_tiles))
@@ -492,14 +512,16 @@ ds.imaging.wsi.tile <- function(conns, dataset_id = NULL, wsi_asset = "wsi",
 #' @param handle Character; initialized imaging handle (default \code{"img"}).
 #' @return A domain-mediated workflow submission handle.
 #' @export
-ds.imaging.embeddings.extract <- function(conns, dataset_id = NULL,
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.embeddings.extract <- function(conns = NULL, dataset_id = NULL,
                                           image_asset = "images",
                                           model = "intensity_histogram",
                                           bins = 32L,
                                           output_asset = "image_embeddings",
                                           visibility = "shared",
                                           alias = NULL,
-                                          handle = "img") {
+                                          handle = "img", datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   config <- .compact_list(list(
     image_asset = image_asset,
     model = model,

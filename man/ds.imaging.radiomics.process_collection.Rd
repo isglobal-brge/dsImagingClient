@@ -5,7 +5,7 @@
 \title{Process an image collection with complete-collection reuse}
 \usage{
 ds.imaging.radiomics.process_collection(
-  conns,
+  conns = NULL,
   dataset_id = NULL,
   segmenter,
   profile = ds.imaging.radiomics.profile.ibsi_ct_3d(),
@@ -14,7 +14,9 @@ ds.imaging.radiomics.process_collection(
   timeout = 14400,
   visibility = "shared",
   handle = "img",
-  symbol = NULL
+  symbol = NULL,
+  datasources = NULL,
+  newobj = NULL
 )
 }
 \arguments{
@@ -41,6 +43,10 @@ shared server-side; this argument cannot alter server publication policy.}
 
 \item{symbol}{Character or NULL; target server-side workflow symbol. If NULL,
 a temporary symbol is generated.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
+
+\item{newobj}{Optional assignment destination; overrides the legacy symbol argument.}
 }
 \value{
 A workflow submission handle when \code{timeout = 0}; otherwise the
@@ -49,7 +55,8 @@ publication response.
 \description{
 Assigns one disclosure-controlled collection request to each server and
 optionally polls its server-side workflow symbol until processing completes.
-Recovery after reconnecting requires fresh Resource authorization and saved public tracking IDs. Session symbols are not recovery credentials.
+Recovery after reconnecting requires fresh Resource authorization and the
+saved public tracking IDs. Session symbols are not recovery credentials.
 }
 \examples{
 \dontrun{

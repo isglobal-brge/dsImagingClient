@@ -4,7 +4,13 @@
 \alias{ds.imaging.jobs}
 \title{List shared imaging jobs}
 \usage{
-ds.imaging.jobs(conns, limit = 100L, cursor = NULL, all = TRUE)
+ds.imaging.jobs(
+  conns = NULL,
+  limit = 100L,
+  cursor = NULL,
+  all = TRUE,
+  datasources = NULL
+)
 }
 \arguments{
 \item{conns}{DSI connections object.}
@@ -17,6 +23,8 @@ Use one server at a time for manual continuation.}
 
 \item{all}{Logical; retrieve the complete imaging history by default. Set to
 \code{FALSE} to return one server page and preserve its continuation cursor.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 A validated imaging-only tracking page for a single server, or a

@@ -4,7 +4,13 @@
 \alias{ds.imaging.init}
 \title{Initialize Imaging Dataset Handle}
 \usage{
-ds.imaging.init(conns, resource, symbol = "img")
+ds.imaging.init(
+  conns = NULL,
+  resource,
+  symbol = "img",
+  datasources = NULL,
+  newobj = NULL
+)
 }
 \arguments{
 \item{conns}{DSI connections object.}
@@ -13,6 +19,10 @@ ds.imaging.init(conns, resource, symbol = "img")
 
 \item{symbol}{Character; symbol name for the imaging handle
 (default \code{"img"}).}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
+
+\item{newobj}{Optional assignment destination; overrides the legacy symbol argument.}
 }
 \value{
 \code{TRUE}, invisibly. The initialized imaging object remains on

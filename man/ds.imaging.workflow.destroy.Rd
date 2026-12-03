@@ -4,13 +4,15 @@
 \alias{ds.imaging.workflow.destroy}
 \title{Destroy a completed imaging workflow reference}
 \usage{
-ds.imaging.workflow.destroy(conns, workflow)
+ds.imaging.workflow.destroy(conns = NULL, workflow, datasources = NULL)
 }
 \arguments{
 \item{conns}{DSI connections object.}
 
 \item{workflow}{A workflow submission returned by a \code{ds.imaging.*}
 function, or its server-side symbol.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 \code{TRUE}, invisibly.

@@ -13,8 +13,12 @@
 #' @param symbol Optional server-side workflow symbol.
 #' @return Opaque workflow submission handles; no images, embeddings or scores.
 #' @export
-ds.imaging.foundation_model <- function(conns, handle = "img", image_asset = "images",
-    profile = "pai_ct_research_sitk_v1", alias = NULL, symbol = NULL) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+#' @param newobj Optional assignment destination; overrides the legacy symbol argument.
+ds.imaging.foundation_model <- function(conns = NULL, handle = "img", image_asset = "images",
+    profile = "pai_ct_research_sitk_v1", alias = NULL, symbol = NULL, datasources = NULL, newobj = NULL) {
+  if (!is.null(newobj)) symbol <- newobj
+  conns <- .imaging_connections(conns, datasources)
   if (!is.character(profile) || length(profile) != 1L || is.na(profile) ||
       !profile %in% c("pai_ct_research_sitk_v1", "pai_ct_historical_a21",
                      "pai_ct_current_1f1c0c8", "pai_ct_synthetic_v1"))

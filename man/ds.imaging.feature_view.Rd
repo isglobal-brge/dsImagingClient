@@ -5,7 +5,7 @@
 \title{Create an opaque imaging feature view for dsFlower}
 \usage{
 ds.imaging.feature_view(
-  conns,
+  conns = NULL,
   asset_id = NULL,
   symbol = "imaging_features",
   columns = NULL,
@@ -15,7 +15,9 @@ ds.imaging.feature_view(
   clinical_columns = NULL,
   target_col = NULL,
   target_levels = NULL,
-  asset_symbol = NULL
+  asset_symbol = NULL,
+  datasources = NULL,
+  newobj = NULL
 )
 }
 \arguments{
@@ -47,6 +49,10 @@ column in the external clinical table.}
 \item{asset_symbol}{Optional character name of an opaque output previously
 assigned by \code{ds.hpc.load_output()}. Supply exactly one of
 \code{asset_id} and \code{asset_symbol}.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
+
+\item{newobj}{Optional assignment destination; overrides the legacy symbol argument.}
 }
 \value{
 Invisibly TRUE.

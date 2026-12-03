@@ -4,7 +4,7 @@
 \alias{ds.imaging.asset}
 \title{Legacy full asset detail query}
 \usage{
-ds.imaging.asset(conns, asset_id, dataset_id = NULL)
+ds.imaging.asset(conns = NULL, asset_id, dataset_id = NULL, datasources = NULL)
 }
 \arguments{
 \item{conns}{DSI connections object.}
@@ -12,6 +12,8 @@ ds.imaging.asset(conns, asset_id, dataset_id = NULL)
 \item{asset_id}{Character; asset_id or alias name.}
 
 \item{dataset_id}{Character or NULL; required when using an alias.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 This function always errors with migration guidance.

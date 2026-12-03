@@ -4,7 +4,14 @@
 \alias{ds.imaging.label_distribution}
 \title{Disclosure-controlled label distribution for an imaging dataset}
 \usage{
-ds.imaging.label_distribution(conns, symbol = "img", column = NULL)
+ds.imaging.label_distribution(
+  conns = NULL,
+  symbol = "img",
+  column = NULL,
+  datasources = NULL,
+  newobj = NULL,
+  type = c("combine", "split", "both")
+)
 }
 \arguments{
 \item{conns}{DSI connections object.}
@@ -13,14 +20,21 @@ ds.imaging.label_distribution(conns, symbol = "img", column = NULL)
 
 \item{column}{Character or NULL; must be the dataset's declared
 \code{metadata.label_col}; NULL selects that declared column.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
+
+\item{newobj}{Optional assignment destination; overrides the legacy symbol argument.}
+
+\item{type}{Combine, split, or both. Counts are summed across sites; any
+suppressed site withholds the combined distribution.}
 }
 \value{
-Per-server list of data.frames with columns \code{label} and \code{n}.
+Data frames with columns \code{label} and \code{n}; both returns
+Study.Specific and Combined components.
 }
 \description{
 Tabulates the manifest-declared label at patient level on each node. The
 server withholds the complete distribution when any cell is below its
-DataSHIELD \code{nfilter.tab} threshold; otherwise its privacy profile may
-hide, bucket, or release the admitted counts. Image pixels never leave the
-node.
+DataSHIELD \code{nfilter.tab} threshold; otherwise it returns exact counts.
+Image pixels never leave the node.
 }

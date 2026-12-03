@@ -4,7 +4,13 @@
 \alias{ds.imaging.radiomics.features}
 \title{List radiomics feature tables for an initialized imaging handle}
 \usage{
-ds.imaging.radiomics.features(conns, dataset_id = NULL, handle = "img")
+ds.imaging.radiomics.features(
+  conns = NULL,
+  dataset_id = NULL,
+  handle = "img",
+  datasources = NULL,
+  type = c("combine", "split", "both")
+)
 }
 \arguments{
 \item{conns}{DSI connections object.}
@@ -12,9 +18,13 @@ ds.imaging.radiomics.features(conns, dataset_id = NULL, handle = "img")
 \item{dataset_id}{Character or NULL; retained for source compatibility.}
 
 \item{handle}{Character; initialized imaging handle (default \code{"img"}).}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
+
+\item{type}{Combine, split, or both; see ds.imaging.catalog.}
 }
 \value{
-Named list of per-server data.frames.
+A combined inventory, per-site list, or Study.Specific/Combined list.
 }
 \description{
 List radiomics feature tables for an initialized imaging handle

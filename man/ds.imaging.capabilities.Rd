@@ -4,10 +4,12 @@
 \alias{ds.imaging.capabilities}
 \title{Get imaging capabilities from server}
 \usage{
-ds.imaging.capabilities(conns)
+ds.imaging.capabilities(conns = NULL, datasources = NULL)
 }
 \arguments{
 \item{conns}{DSI connections object.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 Named list of per-server capabilities.

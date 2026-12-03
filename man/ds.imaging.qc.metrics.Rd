@@ -5,14 +5,16 @@
 \title{Compute image and mask QC metrics}
 \usage{
 ds.imaging.qc.metrics(
-  conns,
+  conns = NULL,
   dataset_id = NULL,
   image_asset = "images",
   mask_asset = NULL,
   output_asset = "imaging_qc",
   visibility = "shared",
   alias = NULL,
-  handle = "img"
+  handle = "img",
+  reference_mask_asset = NULL,
+  datasources = NULL
 )
 }
 \arguments{
@@ -32,6 +34,10 @@ derives it from \code{handle} and verifies any supplied value.}
 \item{alias}{Character or NULL; optional asset alias.}
 
 \item{handle}{Character; initialized imaging handle (default \code{"img"}).}
+
+\item{reference_mask_asset}{Optional reference mask asset for Dice and HD95.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 A domain-mediated workflow submission handle.

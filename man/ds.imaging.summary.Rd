@@ -2,15 +2,33 @@
 % Please edit documentation in R/analysis_summary.R
 \name{ds.imaging.summary}
 \alias{ds.imaging.summary}
-\title{Print a disclosure-safe summary of the initialized imaging resource}
+\title{Summarize an assigned object or an imaging resource}
 \usage{
-ds.imaging.summary(conns, handle = "img")
+ds.imaging.summary(
+  x = NULL,
+  type = c("combine", "split", "both"),
+  datasources = NULL,
+  conns = NULL,
+  handle = "img"
+)
 }
 \arguments{
-\item{conns}{DSI connections object.}
+\item{x}{Assigned object or vector name; NULL describes the imaging resource.}
 
-\item{handle}{Character; initialized imaging handle (default \code{"img"}).}
+\item{type}{Combine, split, or both. Where dsBase lacks a both form the
+result has Study.Specific and Combined components.}
+
+\item{datasources}{DSI connections; NULL discovers default connections.}
+
+\item{conns}{Compatibility alias for datasources.}
+
+\item{handle}{Initialized imaging resource handle.}
+}
+\value{
+Disclosure-controlled summaries, without patient rows.
 }
 \description{
-Print a disclosure-safe summary of the initialized imaging resource
+Assigned data use dsBaseClient directly. Numeric summaries use its weighted
+quantile approximation for combine; data frame summaries show dimensions and
+column names; categorical summaries use ds.table. No rows or pixels return.
 }

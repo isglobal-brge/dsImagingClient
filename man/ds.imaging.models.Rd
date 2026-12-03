@@ -4,10 +4,12 @@
 \alias{ds.imaging.models}
 \title{List installed models on the server}
 \usage{
-ds.imaging.models(conns)
+ds.imaging.models(conns = NULL, datasources = NULL)
 }
 \arguments{
 \item{conns}{DSI connections object.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 Named list with per-server model listings containing \code{provider},

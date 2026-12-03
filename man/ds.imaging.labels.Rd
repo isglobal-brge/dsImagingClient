@@ -4,12 +4,21 @@
 \alias{ds.imaging.labels}
 \title{Legacy label-set discovery}
 \usage{
-ds.imaging.labels(conns, symbol = "img")
+ds.imaging.labels(
+  conns = NULL,
+  symbol = "img",
+  datasources = NULL,
+  newobj = NULL
+)
 }
 \arguments{
 \item{conns}{DSI connections object.}
 
 \item{symbol}{Character; the imaging handle symbol (default "img").}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
+
+\item{newobj}{Optional assignment destination; overrides the legacy symbol argument.}
 }
 \value{
 This function always errors with migration guidance.

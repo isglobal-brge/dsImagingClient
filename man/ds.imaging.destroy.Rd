@@ -4,12 +4,21 @@
 \alias{ds.imaging.destroy}
 \title{Destroy an Imaging Dataset Handle}
 \usage{
-ds.imaging.destroy(conns, symbol = "img")
+ds.imaging.destroy(
+  conns = NULL,
+  symbol = "img",
+  datasources = NULL,
+  newobj = NULL
+)
 }
 \arguments{
 \item{conns}{DSI connections object.}
 
 \item{symbol}{Character; initialized imaging handle (default \code{"img"}).}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
+
+\item{newobj}{Optional assignment destination; overrides the legacy symbol argument.}
 }
 \value{
 \code{TRUE}, invisibly.

@@ -5,14 +5,15 @@
 \title{Convert admitted DICOM samples to NIfTI images}
 \usage{
 ds.imaging.dicom.convert(
-  conns,
+  conns = NULL,
   dataset_id = NULL,
   dicom_asset = "dicom",
   output_asset = "nifti_images",
   converter = "simpleitk",
   visibility = "shared",
   alias = NULL,
-  handle = "img"
+  handle = "img",
+  datasources = NULL
 )
 }
 \arguments{
@@ -32,6 +33,8 @@ derives it from \code{handle} and verifies any supplied value.}
 \item{alias}{Character or NULL; optional asset alias.}
 
 \item{handle}{Character; initialized imaging handle (default \code{"img"}).}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 A domain-mediated workflow submission handle.

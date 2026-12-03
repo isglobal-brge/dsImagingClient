@@ -5,7 +5,7 @@
 \title{Run RTDOSE and RTPLAN summaries}
 \usage{
 ds.imaging.rt.dose(
-  conns,
+  conns = NULL,
   dataset_id = NULL,
   dose_asset = "rt_dose",
   plan_asset = "rt_plan",
@@ -16,7 +16,8 @@ ds.imaging.rt.dose(
   handle = "img",
   roi_labels = NULL,
   mask_labels = NULL,
-  mask_assets = NULL
+  mask_assets = NULL,
+  datasources = NULL
 )
 }
 \arguments{
@@ -51,6 +52,8 @@ with \code{roi_labels}, up to 2147483647.}
 \item{mask_assets}{Character vector or NULL; one mapped mask asset per ROI,
 paired with \code{roi_labels} and \code{mask_labels}. Assets may repeat
 when selecting different values; the same asset/value pair cannot repeat.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 A domain-mediated workflow submission handle.

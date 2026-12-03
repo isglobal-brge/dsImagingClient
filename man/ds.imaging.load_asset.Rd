@@ -6,7 +6,7 @@
 \title{Load a Published Imaging Feature Asset}
 \usage{
 ds.imaging.load_asset(
-  conns,
+  conns = NULL,
   dataset_id = NULL,
   asset_id = NULL,
   symbol = "imaging_features",
@@ -14,11 +14,14 @@ ds.imaging.load_asset(
   include_metadata = FALSE,
   syntactic_names = FALSE,
   handle = "img",
-  asset_symbol = NULL
+  asset_symbol = NULL,
+  scans = "first",
+  datasources = NULL,
+  newobj = NULL
 )
 
 ds.imaging.radiomics.load_features(
-  conns,
+  conns = NULL,
   dataset_id = NULL,
   asset_id = NULL,
   symbol = "radiomics",
@@ -26,7 +29,10 @@ ds.imaging.radiomics.load_features(
   include_metadata = FALSE,
   syntactic_names = FALSE,
   handle = "img",
-  asset_symbol = NULL
+  asset_symbol = NULL,
+  scans = "first",
+  datasources = NULL,
+  newobj = NULL
 )
 }
 \arguments{
@@ -44,7 +50,8 @@ with one id per server, or the result of
 \item{columns}{Optional character vector of columns to keep.}
 
 \item{include_metadata}{Logical; if TRUE, load feature rows joined with
-the manifest-declared label on \code{sample_id}. Other clinical columns require an explicit authorized clinical-table join.}
+the manifest-declared label on \code{sample_id}. Other clinical columns require
+an ordinary \code{dsBaseClient::ds.merge()} after assignment.}
 
 \item{syntactic_names}{Logical; if TRUE, repair server-side column names for
 formula-based DataSHIELD models.}
@@ -55,6 +62,12 @@ formula-based DataSHIELD models.}
 assigned by \code{ds.hpc.load_output()}. Supply exactly one of
 \code{asset_id} and \code{asset_symbol}. The symbol is passed as a server
 expression and is never JSON encoded or returned to the client.}
+
+\item{scans}{Repeated-scan rule: first, mean, or error.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
+
+\item{newobj}{Optional assignment destination; overrides the legacy symbol argument.}
 }
 \value{
 Invisibly TRUE.

@@ -14,7 +14,9 @@
 #'   function, or its server-side symbol.
 #' @return One status list for a single server, or a named list by server.
 #' @export
-ds.imaging.workflow.status <- function(conns, workflow) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.workflow.status <- function(conns = NULL, workflow, datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   projected <- .imaging_status_by_site(conns, workflow)
   if (length(projected) == 1L) projected[[1L]] else projected
 }
@@ -33,8 +35,12 @@ ds.imaging.workflow.status <- function(conns, workflow) {
 #' @return A `dsimaging_domain_submission` carrying the recovered symbol and
 #'   tracking id.
 #' @export
-ds.imaging.workflow.recover <- function(conns, tracking_id, handle = "img",
-                                        symbol = NULL) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+#' @param newobj Optional assignment destination; overrides the legacy symbol argument.
+ds.imaging.workflow.recover <- function(conns = NULL, tracking_id, handle = "img",
+                                        symbol = NULL, datasources = NULL, newobj = NULL) {
+  if (!is.null(newobj)) symbol <- newobj
+  conns <- .imaging_connections(conns, datasources)
   symbol <- symbol %||% .generate_symbol()
   symbol <- .imaging_validate_symbol(symbol)
   handle <- .imaging_validate_symbol(handle)
@@ -116,7 +122,9 @@ ds.imaging.workflow.recover <- function(conns, tracking_id, handle = "img",
 #'   function, or its server-side symbol.
 #' @return \code{TRUE}, invisibly.
 #' @export
-ds.imaging.workflow.destroy <- function(conns, workflow) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.workflow.destroy <- function(conns = NULL, workflow, datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   symbol <- .imaging_workflow_symbol(workflow)
   report <- .imaging_destroy_exact(
     conns, symbol, "imagingWorkflowDestroyDS")

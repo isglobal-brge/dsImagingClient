@@ -4,12 +4,14 @@
 \alias{ds.imaging.lineage}
 \title{Legacy unrestricted asset lineage query}
 \usage{
-ds.imaging.lineage(conns, asset_id)
+ds.imaging.lineage(conns = NULL, asset_id, datasources = NULL)
 }
 \arguments{
 \item{conns}{DSI connections object.}
 
 \item{asset_id}{Character; the asset identifier.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 This function always errors with migration guidance.

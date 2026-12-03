@@ -4,13 +4,15 @@
 \alias{ds.imaging.job.status}
 \title{Get one shared logical job status}
 \usage{
-ds.imaging.job.status(conns, tracking_id)
+ds.imaging.job.status(conns = NULL, tracking_id, datasources = NULL)
 }
 \arguments{
 \item{conns}{DSI connections object.}
 
 \item{tracking_id}{Public tracking id returned by a workflow status or
 \code{\link[=ds.imaging.jobs]{ds.imaging.jobs()}}.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 One coarse status for a single server, or a named list by server.

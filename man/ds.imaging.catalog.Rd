@@ -4,7 +4,14 @@
 \alias{ds.imaging.catalog}
 \title{List derived assets for an initialized imaging handle}
 \usage{
-ds.imaging.catalog(conns, dataset_id = NULL, kind = NULL, handle = "img")
+ds.imaging.catalog(
+  conns = NULL,
+  dataset_id = NULL,
+  kind = NULL,
+  handle = "img",
+  datasources = NULL,
+  type = c("combine", "split", "both")
+)
 }
 \arguments{
 \item{conns}{DSI connections object.}
@@ -16,19 +23,23 @@ ignored. The dataset is resolved from \code{handle}.}
 "mask_root", "embedding_table").}
 
 \item{handle}{Character; initialized imaging handle (default \code{"img"}).}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
+
+\item{type}{Combine, split, or both. Combined inventories retain a study column.}
 }
 \value{
-Named list of per-server data.frames.
+A combined data frame, per-site list, or Study.Specific/Combined list.
 }
 \description{
 Shows all registered assets (masks, radiomics tables, embeddings, etc.)
-with their kind, description, derivation hash, and provenance summary.
+with their opaque asset ID, kind and modality.
 }
 \examples{
 \dontrun{
 # conns <- DSI::datashield.login(...)  # live DataSHIELD session
-cat_res <- ds.imaging.catalog(conns, handle = "img")
-cat_res$site1[, c("asset_id", "kind", "created_at")]
+cat_res <- ds.imaging.catalog(conns, handle = "img", type = "split")
+cat_res$site1[, c("asset_id", "kind", "modality")]
 ds.imaging.catalog(conns, kind = "radiomics_collection", handle = "img")
 }
 }

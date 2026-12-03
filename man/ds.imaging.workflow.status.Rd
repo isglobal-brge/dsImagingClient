@@ -4,13 +4,15 @@
 \alias{ds.imaging.workflow.status}
 \title{Get disclosure-controlled imaging workflow status}
 \usage{
-ds.imaging.workflow.status(conns, workflow)
+ds.imaging.workflow.status(conns = NULL, workflow, datasources = NULL)
 }
 \arguments{
 \item{conns}{DSI connections object.}
 
 \item{workflow}{A workflow submission returned by a \code{ds.imaging.*}
 function, or its server-side symbol.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 One status list for a single server, or a named list by server.

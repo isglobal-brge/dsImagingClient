@@ -4,12 +4,14 @@
 \alias{ds.imaging.aliases}
 \title{Legacy dataset alias listing}
 \usage{
-ds.imaging.aliases(conns, dataset_id)
+ds.imaging.aliases(conns = NULL, dataset_id, datasources = NULL)
 }
 \arguments{
 \item{conns}{DSI connections object.}
 
 \item{dataset_id}{Character; the dataset identifier.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 This function always errors with migration guidance.

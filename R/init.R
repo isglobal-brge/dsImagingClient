@@ -19,7 +19,11 @@
 #' ds.imaging.metadata(conns, "img")
 #' }
 #' @export
-ds.imaging.init <- function(conns, resource, symbol = "img") {
+#' @param datasources DSI connections; NULL discovers the default connections.
+#' @param newobj Optional assignment destination; overrides the legacy symbol argument.
+ds.imaging.init <- function(conns = NULL, resource, symbol = "img", datasources = NULL, newobj = NULL) {
+  if (!is.null(newobj)) symbol <- newobj
+  conns <- .imaging_connections(conns, datasources)
   resource_symbol <- .imaging_init_resource_symbol(symbol)
   provider_transients <- c("R", "rds")
   temporary_symbols <- c(provider_transients, resource_symbol)
@@ -95,7 +99,11 @@ ds.imaging.init <- function(conns, resource, symbol = "img") {
 #' @param symbol Character; initialized imaging handle (default \code{"img"}).
 #' @return \code{TRUE}, invisibly.
 #' @export
-ds.imaging.destroy <- function(conns, symbol = "img") {
+#' @param datasources DSI connections; NULL discovers the default connections.
+#' @param newobj Optional assignment destination; overrides the legacy symbol argument.
+ds.imaging.destroy <- function(conns = NULL, symbol = "img", datasources = NULL, newobj = NULL) {
+  if (!is.null(newobj)) symbol <- newobj
+  conns <- .imaging_connections(conns, datasources)
   report <- .imaging_destroy_exact(conns, symbol, "imagingDestroyDS")
   resource_report <- .imaging_remove_symbol_exact(
     conns, .imaging_init_resource_symbol(symbol))

@@ -4,7 +4,14 @@
 \alias{ds.imaging.workflow.recover}
 \title{Recover a collection workflow from a public tracking id}
 \usage{
-ds.imaging.workflow.recover(conns, tracking_id, handle = "img", symbol = NULL)
+ds.imaging.workflow.recover(
+  conns = NULL,
+  tracking_id,
+  handle = "img",
+  symbol = NULL,
+  datasources = NULL,
+  newobj = NULL
+)
 }
 \arguments{
 \item{conns}{DSI connections object.}
@@ -15,6 +22,10 @@ every server.}
 \item{handle}{Character; initialized imaging handle.}
 
 \item{symbol}{Character; server symbol for the recovered workflow.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
+
+\item{newobj}{Optional assignment destination; overrides the legacy symbol argument.}
 }
 \value{
 A \code{dsimaging_domain_submission} carrying the recovered symbol and

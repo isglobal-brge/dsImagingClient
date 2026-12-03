@@ -4,12 +4,18 @@
 \alias{ds.imaging.feature_view.destroy}
 \title{Destroy an opaque imaging feature view}
 \usage{
-ds.imaging.feature_view.destroy(conns, symbol = "imaging_features")
+ds.imaging.feature_view.destroy(
+  conns = NULL,
+  symbol = "imaging_features",
+  datasources = NULL
+)
 }
 \arguments{
 \item{conns}{DSI connections object.}
 
 \item{symbol}{Character; assigned feature-view symbol.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 Invisibly TRUE.

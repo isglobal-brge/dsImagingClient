@@ -44,7 +44,9 @@
 #' }
 #' }
 #' @export
-ds.imaging.jobs <- function(conns, limit = 100L, cursor = NULL, all = TRUE) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.jobs <- function(conns = NULL, limit = 100L, cursor = NULL, all = TRUE, datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   if (!is.numeric(limit) || length(limit) != 1L || is.na(limit) ||
       !is.finite(limit) || limit != floor(limit) ||
       limit < 1L || limit > 500L) {
@@ -136,7 +138,9 @@ ds.imaging.jobs <- function(conns, limit = 100L, cursor = NULL, all = TRUE) {
 #'   [ds.imaging.jobs()].
 #' @return One coarse status for a single server, or a named list by server.
 #' @export
-ds.imaging.job.status <- function(conns, tracking_id) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.job.status <- function(conns = NULL, tracking_id, datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   single_connection <- inherits(conns, "DSConnection")
   ids <- .imaging_tracking_ids_by_server(conns, tracking_id)
   statuses <- lapply(names(ids), function(host) {
@@ -270,22 +274,28 @@ ds.imaging.job.status <- function(conns, tracking_id) {
 #' @param conns DSI connections object.
 #' @param dataset_id Character or NULL; retained for source compatibility.
 #' @param handle Character; initialized imaging handle (default \code{"img"}).
-#' @return Named list of per-server data.frames.
+#' @param type Combine, split, or both; see ds.imaging.catalog.
+#' @return A combined inventory, per-site list, or Study.Specific/Combined list.
 #' @export
-ds.imaging.radiomics.features <- function(conns, dataset_id = NULL,
-                                          handle = "img") {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.radiomics.features <- function(conns = NULL, dataset_id = NULL,
+                                          handle = "img", datasources = NULL, type = c("combine", "split", "both")) {
+  conns <- .imaging_connections(conns, datasources)
   ds.imaging.catalog(conns, dataset_id, kind = "radiomics_collection",
-    handle = handle)
+    handle = handle, type = match.arg(type))
 }
 
 #' List segmentation masks for an initialized imaging handle
 #' @param conns DSI connections object.
 #' @param dataset_id Character or NULL; retained for source compatibility.
 #' @param handle Character; initialized imaging handle (default \code{"img"}).
-#' @return Named list of per-server data.frames.
+#' @param type Combine, split, or both; see ds.imaging.catalog.
+#' @return A combined inventory, per-site list, or Study.Specific/Combined list.
 #' @export
-ds.imaging.masks <- function(conns, dataset_id = NULL, handle = "img") {
-  ds.imaging.catalog(conns, dataset_id, kind = "mask_root", handle = handle)
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.masks <- function(conns = NULL, dataset_id = NULL, handle = "img", datasources = NULL, type = c("combine", "split", "both")) {
+  conns <- .imaging_connections(conns, datasources)
+  ds.imaging.catalog(conns, dataset_id, kind = "mask_root", handle = handle, type = match.arg(type))
 }
 
 #' Get imaging capabilities from server
@@ -295,6 +305,8 @@ ds.imaging.masks <- function(conns, dataset_id = NULL, handle = "img") {
 #' @param conns DSI connections object.
 #' @return Named list of per-server capabilities.
 #' @export
-ds.imaging.capabilities <- function(conns) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.capabilities <- function(conns = NULL, datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   .ds_safe_aggregate(conns, expr = call("imagingCapabilitiesDS"))
 }

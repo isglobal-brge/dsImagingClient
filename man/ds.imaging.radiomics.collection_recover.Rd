@@ -4,12 +4,18 @@
 \alias{ds.imaging.radiomics.collection_recover}
 \title{Recover a collection workflow}
 \usage{
-ds.imaging.radiomics.collection_recover(conns, symbol)
+ds.imaging.radiomics.collection_recover(
+  conns = NULL,
+  symbol,
+  datasources = NULL
+)
 }
 \arguments{
 \item{conns}{DSI connections object.}
 
 \item{symbol}{Character; server-side collection workflow symbol.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 A list containing \code{state}, \code{is_done}, and optionally

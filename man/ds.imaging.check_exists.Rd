@@ -4,7 +4,7 @@
 \alias{ds.imaging.check_exists}
 \title{Legacy client-side derivation lookup}
 \usage{
-ds.imaging.check_exists(conns, dataset_id, ...)
+ds.imaging.check_exists(conns = NULL, dataset_id, ..., datasources = NULL)
 }
 \arguments{
 \item{conns}{DSI connections object.}
@@ -12,6 +12,8 @@ ds.imaging.check_exists(conns, dataset_id, ...)
 \item{dataset_id}{Character; the dataset identifier.}
 
 \item{...}{Named parameters to hash (model, version, settings, mask_asset, etc.)}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 This function always errors with migration guidance.

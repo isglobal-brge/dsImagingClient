@@ -39,7 +39,9 @@
 #' ds.imaging.radiomics.collection_publish(conns, kicked$symbol)
 #' }
 #' @export
-ds.imaging.radiomics.process_collection <- function(conns, dataset_id = NULL,
+#' @param datasources DSI connections; NULL discovers the default connections.
+#' @param newobj Optional assignment destination; overrides the legacy symbol argument.
+ds.imaging.radiomics.process_collection <- function(conns = NULL, dataset_id = NULL,
                                              segmenter,
                                              profile = ds.imaging.radiomics.profile.ibsi_ct_3d(),
                                              batch_size = 10L,
@@ -47,7 +49,9 @@ ds.imaging.radiomics.process_collection <- function(conns, dataset_id = NULL,
                                              timeout = 14400,
                                              visibility = "shared",
                                              handle = "img",
-                                             symbol = NULL) {
+                                             symbol = NULL, datasources = NULL, newobj = NULL) {
+  if (!is.null(newobj)) symbol <- newobj
+  conns <- .imaging_connections(conns, datasources)
   .require_shared_workflow_visibility(visibility)
   request <- list(
     handle = handle,
@@ -91,7 +95,9 @@ ds.imaging.radiomics.process_collection <- function(conns, dataset_id = NULL,
 #' @return A list containing \code{state}, \code{is_done}, and optionally
 #'   \code{asset_id}; or a named list of these responses for multiple servers.
 #' @export
-ds.imaging.radiomics.collection_status <- function(conns, symbol) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.radiomics.collection_status <- function(conns = NULL, symbol, datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   status <- .collection_project(
     .collection_aggregate(conns, "imagingCollectionStatusDS", symbol),
     c("state", "is_done", "asset_id", "tracking_id"))
@@ -107,7 +113,9 @@ ds.imaging.radiomics.collection_status <- function(conns, symbol) {
 #' @return A list containing \code{state}, \code{is_done}, and optionally
 #'   \code{asset_id}; or a named list of these responses for multiple servers.
 #' @export
-ds.imaging.radiomics.collection_recover <- function(conns, symbol) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.radiomics.collection_recover <- function(conns = NULL, symbol, datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   status <- .collection_project(
     .collection_aggregate(conns, "imagingCollectionRecoverDS", symbol),
     c("state", "is_done", "asset_id", "tracking_id"))
@@ -128,9 +136,11 @@ ds.imaging.radiomics.collection_recover <- function(conns, symbol) {
 #' @return A disclosure-controlled list containing only the coarse cancellation
 #'   state.
 #' @export
-ds.imaging.radiomics.collection_cancel <- function(conns, symbol,
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.radiomics.collection_cancel <- function(conns = NULL, symbol,
                                                    admin_key,
-                                                   reason = "Cancelled by admin") {
+                                                   reason = "Cancelled by admin", datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   key_enc <- .ds_encode(list(.admin_key = admin_key))
   out <- .ds_safe_aggregate(conns, "imagingRadiomicsCancelCollectionDS",
     symbol,
@@ -146,7 +156,9 @@ ds.imaging.radiomics.collection_cancel <- function(conns, symbol,
 #' @return A list containing \code{state} and \code{asset_id}; or a named list
 #'   of these responses for multiple servers.
 #' @export
-ds.imaging.radiomics.collection_publish <- function(conns, symbol) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.radiomics.collection_publish <- function(conns = NULL, symbol, datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   .publish_collection(conns, symbol)
 }
 

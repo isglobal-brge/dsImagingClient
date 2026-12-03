@@ -22,7 +22,9 @@
 #' @return A workflow submission when \code{timeout = 0}; otherwise its final
 #'   disclosure-controlled status, or a timeout response.
 #' @export
-ds.imaging.radiomics.segment_and_extract <- function(conns, dataset_id = NULL,
+#' @param datasources DSI connections; NULL discovers the default connections.
+#' @param newobj Optional assignment destination; overrides the legacy symbol argument.
+ds.imaging.radiomics.segment_and_extract <- function(conns = NULL, dataset_id = NULL,
                                                image_asset = "images",
                                                segmenter,
                                                profile = ds.imaging.radiomics.profile.ibsi_ct_3d(),
@@ -31,7 +33,9 @@ ds.imaging.radiomics.segment_and_extract <- function(conns, dataset_id = NULL,
                                                poll_interval = 15,
                                                timeout = 14400,
                                                handle = "img",
-                                               symbol = NULL) {
+                                               symbol = NULL, datasources = NULL, newobj = NULL) {
+  if (!is.null(newobj)) symbol <- newobj
+  conns <- .imaging_connections(conns, datasources)
   .require_shared_workflow_visibility(visibility)
   request <- list(
     handle = handle,

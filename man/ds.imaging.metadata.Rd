@@ -4,13 +4,22 @@
 \alias{ds.imaging.metadata}
 \title{Get Imaging Dataset Metadata}
 \usage{
-ds.imaging.metadata(conns, handle = "img")
+ds.imaging.metadata(
+  conns = NULL,
+  handle = "img",
+  datasources = NULL,
+  type = c("combine", "split", "both")
+)
 }
 \arguments{
 \item{conns}{DSI connections object.}
 
 \item{handle}{Character; symbol name of the imaging handle
 (default \code{"img"}).}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
+
+\item{type}{Combine, split, or both; standard DataSHIELD summary semantics.}
 }
 \value{
 Named list of per-server metadata.

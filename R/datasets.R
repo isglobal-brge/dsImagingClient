@@ -14,7 +14,8 @@
 #' ds.imaging.metadata(conns, handle = "img")
 #' }
 #' @export
-ds.imaging.datasets <- function(conns) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.datasets <- function(conns = NULL, datasources = NULL) {
   stop("Dataset registry listing is no longer available. Initialize an ",
     "authorized resource with ds.imaging.init(conns, resource, symbol = 'img') ",
     "and query that handle with ds.imaging.metadata() or ds.imaging.assets().",

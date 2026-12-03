@@ -293,7 +293,7 @@ test_that("multi-row dose tables are assigned without aggregating individual row
   for (call in calls) {
     expect_identical(call$symbol, "dose")
     expect_identical(call$expr, call("imagingLoadAssetDS", "study", "roi_dose",
-      dsImagingClient:::.ds_encode(columns), FALSE, FALSE))
+      dsImagingClient:::.ds_encode(columns), FALSE, FALSE, "first"))
   }
 })
 

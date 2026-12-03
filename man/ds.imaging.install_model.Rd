@@ -4,7 +4,13 @@
 \alias{ds.imaging.install_model}
 \title{Install a segmentation model on the server (admin only)}
 \usage{
-ds.imaging.install_model(conns, admin_key, provider, task)
+ds.imaging.install_model(
+  conns = NULL,
+  admin_key,
+  provider,
+  task,
+  datasources = NULL
+)
 }
 \arguments{
 \item{conns}{DSI connections object.}
@@ -15,6 +21,8 @@ ds.imaging.install_model(conns, admin_key, provider, task)
 \item{provider}{Character; "totalsegmentator", "lungmask", "monai", "nnunetv2".}
 
 \item{task}{Character; model/task name (e.g. "total", "R231").}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 Named list with install status and manifest SHA-256 per server.

@@ -5,7 +5,7 @@
 \title{Tile WSI/pathology images}
 \usage{
 ds.imaging.wsi.tile(
-  conns,
+  conns = NULL,
   dataset_id = NULL,
   wsi_asset = "wsi",
   tile_size = 512L,
@@ -16,7 +16,8 @@ ds.imaging.wsi.tile(
   output_asset = "wsi_tiles",
   visibility = "shared",
   alias = NULL,
-  handle = "img"
+  handle = "img",
+  datasources = NULL
 )
 }
 \arguments{
@@ -44,6 +45,8 @@ derives it from \code{handle} and verifies any supplied value.}
 \item{alias}{Character or NULL; optional asset alias.}
 
 \item{handle}{Character; initialized imaging handle (default \code{"img"}).}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 A domain-mediated workflow submission handle.

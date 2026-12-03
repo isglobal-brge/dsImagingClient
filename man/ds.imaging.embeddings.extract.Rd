@@ -5,7 +5,7 @@
 \title{Extract image embeddings}
 \usage{
 ds.imaging.embeddings.extract(
-  conns,
+  conns = NULL,
   dataset_id = NULL,
   image_asset = "images",
   model = "intensity_histogram",
@@ -13,7 +13,8 @@ ds.imaging.embeddings.extract(
   output_asset = "image_embeddings",
   visibility = "shared",
   alias = NULL,
-  handle = "img"
+  handle = "img",
+  datasources = NULL
 )
 }
 \arguments{
@@ -36,6 +37,8 @@ intensity histogram baseline.}
 \item{alias}{Character or NULL; optional asset alias.}
 
 \item{handle}{Character; initialized imaging handle (default \code{"img"}).}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 A domain-mediated workflow submission handle.

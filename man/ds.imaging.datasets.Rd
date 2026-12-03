@@ -4,10 +4,12 @@
 \alias{ds.imaging.datasets}
 \title{Dataset registry listing (deprecated)}
 \usage{
-ds.imaging.datasets(conns)
+ds.imaging.datasets(conns = NULL, datasources = NULL)
 }
 \arguments{
 \item{conns}{DSI connections object.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 This function always errors with migration guidance.

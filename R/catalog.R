@@ -4,7 +4,7 @@
 #' List derived assets for an initialized imaging handle
 #'
 #' Shows all registered assets (masks, radiomics tables, embeddings, etc.)
-#' with their kind, description, derivation hash, and provenance summary.
+#' with their opaque asset ID, kind and modality.
 #'
 #' @param conns DSI connections object.
 #' @param dataset_id Character or NULL; retained for source compatibility and
@@ -12,19 +12,22 @@
 #' @param kind Character or NULL; filter by kind (e.g. "feature_table",
 #'   "mask_root", "embedding_table").
 #' @param handle Character; initialized imaging handle (default \code{"img"}).
-#' @return Named list of per-server data.frames.
+#' @param type Combine, split, or both. Combined inventories retain a study column.
+#' @return A combined data frame, per-site list, or Study.Specific/Combined list.
 #' @examples
 #' \dontrun{
 #' # conns <- DSI::datashield.login(...)  # live DataSHIELD session
-#' cat_res <- ds.imaging.catalog(conns, handle = "img")
-#' cat_res$site1[, c("asset_id", "kind", "created_at")]
+#' cat_res <- ds.imaging.catalog(conns, handle = "img", type = "split")
+#' cat_res$site1[, c("asset_id", "kind", "modality")]
 #' ds.imaging.catalog(conns, kind = "radiomics_collection", handle = "img")
 #' }
 #' @export
-ds.imaging.catalog <- function(conns, dataset_id = NULL, kind = NULL,
-                               handle = "img") {
-  .ds_safe_aggregate(conns,
-    expr = call("imagingAssetCatalogDS", handle, kind))
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.catalog <- function(conns = NULL, dataset_id = NULL, kind = NULL,
+                               handle = "img", datasources = NULL, type = c("combine", "split", "both")) {
+  conns <- .imaging_connections(conns, datasources)
+  .imaging_inventory_result(.ds_safe_aggregate(conns,
+    expr = call("imagingAssetCatalogDS", handle, kind)), conns, match.arg(type))
 }
 
 #' Legacy full asset detail query
@@ -37,7 +40,8 @@ ds.imaging.catalog <- function(conns, dataset_id = NULL, kind = NULL,
 #' @param dataset_id Character or NULL; required when using an alias.
 #' @return This function always errors with migration guidance.
 #' @export
-ds.imaging.asset <- function(conns, asset_id, dataset_id = NULL) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.asset <- function(conns = NULL, asset_id, dataset_id = NULL, datasources = NULL) {
   stop("Full asset details are no longer available. Use the handle-scoped ",
     "ds.imaging.catalog() result or ds.imaging.load_asset().", call. = FALSE)
 }
@@ -57,7 +61,7 @@ ds.imaging.asset <- function(conns, asset_id, dataset_id = NULL) {
 #' @param columns Optional character vector of columns to keep.
 #' @param include_metadata Logical; if TRUE, load feature rows joined with
 #'   the manifest-declared label on `sample_id`. Other clinical columns require
-#'   an explicit authorized clinical-table join through `feature_view()`.
+#'   an ordinary `dsBaseClient::ds.merge()` after assignment.
 #' @param syntactic_names Logical; if TRUE, repair server-side column names for
 #'   formula-based DataSHIELD models.
 #' @param handle Character; initialized imaging handle (default \code{"img"}).
@@ -74,13 +78,18 @@ ds.imaging.asset <- function(conns, asset_id, dataset_id = NULL) {
 #'   handle = "img")
 #' }
 #' @export
-ds.imaging.load_asset <- function(conns, dataset_id = NULL, asset_id = NULL,
+#' @param datasources DSI connections; NULL discovers the default connections.
+#' @param newobj Optional assignment destination; overrides the legacy symbol argument.
+#' @param scans Repeated-scan rule: first, mean, or error.
+ds.imaging.load_asset <- function(conns = NULL, dataset_id = NULL, asset_id = NULL,
                                   symbol = "imaging_features",
                                   columns = NULL,
                                   include_metadata = FALSE,
                                   syntactic_names = FALSE,
                                   handle = "img",
-                                  asset_symbol = NULL) {
+                                  asset_symbol = NULL, scans = "first", datasources = NULL, newobj = NULL) {
+  if (!is.null(newobj)) symbol <- newobj
+  conns <- .imaging_connections(conns, datasources)
   asset_args <- .imaging_asset_arguments_by_server(
     conns, asset_id = asset_id, asset_symbol = asset_symbol)
   columns_arg <- if (is.null(columns)) NULL else .ds_encode(columns)
@@ -100,7 +109,7 @@ ds.imaging.load_asset <- function(conns, dataset_id = NULL, asset_id = NULL,
         .imaging_dsi_assign("datashield.assign.expr",
           conns[host], symbol = symbol,
           expr = call("imagingLoadAssetDS", handle, asset_args[[host]], columns_arg,
-                      include_metadata, syntactic_names),
+                      include_metadata, syntactic_names, scans),
           success = success, error = error)
       })
     assigned <- c(assigned, host)
@@ -137,7 +146,9 @@ ds.imaging.load_asset <- function(conns, dataset_id = NULL, asset_id = NULL,
 #'   \code{asset_id} and \code{asset_symbol}.
 #' @return Invisibly TRUE.
 #' @export
-ds.imaging.feature_view <- function(conns, asset_id = NULL,
+#' @param datasources DSI connections; NULL discovers the default connections.
+#' @param newobj Optional assignment destination; overrides the legacy symbol argument.
+ds.imaging.feature_view <- function(conns = NULL, asset_id = NULL,
                                     symbol = "imaging_features",
                                     columns = NULL, handle = "img",
                                     clinical_symbol = NULL,
@@ -145,7 +156,9 @@ ds.imaging.feature_view <- function(conns, asset_id = NULL,
                                     clinical_columns = NULL,
                                     target_col = NULL,
                                     target_levels = NULL,
-                                    asset_symbol = NULL) {
+                                    asset_symbol = NULL, datasources = NULL, newobj = NULL) {
+  if (!is.null(newobj)) symbol <- newobj
+  conns <- .imaging_connections(conns, datasources)
   asset_args <- .imaging_asset_arguments_by_server(
     conns, asset_id = asset_id, asset_symbol = asset_symbol)
   columns_arg <- if (is.null(columns)) NULL else .ds_encode(columns)
@@ -208,8 +221,10 @@ ds.imaging.feature_view <- function(conns, asset_id = NULL,
 #' @param symbol Character; assigned feature-view symbol.
 #' @return Invisibly TRUE.
 #' @export
+#' @param datasources DSI connections; NULL discovers the default connections.
 ds.imaging.feature_view.destroy <- function(
-    conns, symbol = "imaging_features") {
+    conns = NULL, symbol = "imaging_features", datasources = NULL) {
+  conns <- .imaging_connections(conns, datasources)
   report <- .imaging_destroy_exact(
     conns, symbol, "imagingFeatureViewDestroyDS")
   if (length(report$failures)) {
@@ -297,18 +312,23 @@ ds.imaging.feature_view.destroy <- function(
 
 #' @rdname ds.imaging.load_asset
 #' @export
-ds.imaging.radiomics.load_features <- function(conns, dataset_id = NULL,
+#' @param datasources DSI connections; NULL discovers the default connections.
+#' @param newobj Optional assignment destination; overrides the legacy symbol argument.
+#' @param scans Repeated-scan rule: first, mean, or error.
+ds.imaging.radiomics.load_features <- function(conns = NULL, dataset_id = NULL,
                                                asset_id = NULL,
                                                symbol = "radiomics",
                                                columns = NULL,
                                                include_metadata = FALSE,
                                                syntactic_names = FALSE,
                                                handle = "img",
-                                               asset_symbol = NULL) {
+                                               asset_symbol = NULL, scans = "first", datasources = NULL, newobj = NULL) {
+  if (!is.null(newobj)) symbol <- newobj
+  conns <- .imaging_connections(conns, datasources)
   ds.imaging.load_asset(conns, dataset_id = dataset_id, asset_id = asset_id,
     symbol = symbol, columns = columns, include_metadata = include_metadata,
     syntactic_names = syntactic_names, handle = handle,
-    asset_symbol = asset_symbol)
+    asset_symbol = asset_symbol, scans = scans)
 }
 
 #' Legacy dataset alias listing
@@ -320,7 +340,8 @@ ds.imaging.radiomics.load_features <- function(conns, dataset_id = NULL,
 #' @param dataset_id Character; the dataset identifier.
 #' @return This function always errors with migration guidance.
 #' @export
-ds.imaging.aliases <- function(conns, dataset_id) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.aliases <- function(conns = NULL, dataset_id, datasources = NULL) {
   stop("Dataset-wide alias listing is no longer available. Use ",
     "ds.imaging.catalog(conns, handle = 'img').", call. = FALSE)
 }
@@ -334,7 +355,8 @@ ds.imaging.aliases <- function(conns, dataset_id) {
 #' @param asset_id Character; the asset identifier.
 #' @return This function always errors with migration guidance.
 #' @export
-ds.imaging.lineage <- function(conns, asset_id) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.lineage <- function(conns = NULL, asset_id, datasources = NULL) {
   stop("Unrestricted asset lineage queries are no longer available. Use the ",
     "handle-scoped ds.imaging.catalog() result.", call. = FALSE)
 }
@@ -350,7 +372,8 @@ ds.imaging.lineage <- function(conns, asset_id) {
 #' @param ... Named parameters to hash (model, version, settings, mask_asset, etc.)
 #' @return This function always errors with migration guidance.
 #' @export
-ds.imaging.check_exists <- function(conns, dataset_id, ...) {
+#' @param datasources DSI connections; NULL discovers the default connections.
+ds.imaging.check_exists <- function(conns = NULL, dataset_id, ..., datasources = NULL) {
   stop("Client-side derivation lookup is no longer available. Submit a ",
     "handle-bound ds.imaging workflow; the server performs deduplication.",
     call. = FALSE)

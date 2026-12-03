@@ -4,12 +4,18 @@
 \alias{ds.imaging.radiomics.collection_status}
 \title{Check status of a collection workflow}
 \usage{
-ds.imaging.radiomics.collection_status(conns, symbol)
+ds.imaging.radiomics.collection_status(
+  conns = NULL,
+  symbol,
+  datasources = NULL
+)
 }
 \arguments{
 \item{conns}{DSI connections object.}
 
 \item{symbol}{Character; server-side collection workflow symbol.}
+
+\item{datasources}{DSI connections; NULL discovers the default connections.}
 }
 \value{
 A list containing \code{state}, \code{is_done}, and optionally
@@ -17,5 +23,6 @@ A list containing \code{state}, \code{is_done}, and optionally
 }
 \description{
 Use this with the symbol returned by
-\code{ds.imaging.radiomics.process_collection()} in the current session. After reconnecting, recover using public tracking IDs and a fresh handle.
+\code{ds.imaging.radiomics.process_collection()} in the current session.
+After reconnecting, recover using public tracking IDs and a fresh handle.
 }

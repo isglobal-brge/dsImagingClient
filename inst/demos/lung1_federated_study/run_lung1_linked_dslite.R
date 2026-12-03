@@ -61,8 +61,6 @@ main <- function() {
     dsimaging.registry_path = registry_path,
     dsimaging.worker_credentials_ref = worker_credentials_ref,
     dsimaging.analysis.venv_root = analysis_venvs,
-    dsimaging.nfilter.subset = 10L,
-    dsimaging.nfilter.tab = 10L,
     nfilter.subset = 10L,
     nfilter.tab = 10L,
     dsflower.min_train_rows = 10L,
