@@ -5,6 +5,12 @@ R >= 4.2 and DSI >= 1.5 are supported. The client requires neither Python nor
 `dsHPCClient` for the study API. Server capabilities are prepared and enabled by
 an administrator; analyst calls never install Python packages or model weights.
 
+Released filesystem and generic S3 collections use the same analyst API. Managers
+paste dsimaging-admin's settings into the server's collection Resource form;
+analysts need only its Resource name. The
+[released-collection example](inst/examples/store-collection.R) calculates QC,
+assigns patient measurements, merges clinical data and fits a dsBase model.
+
 ## A radiomics study
 
 ```r

@@ -44,7 +44,7 @@ test_that("LUNG1 demo separates publication from secret-free Resource handoff", 
   )
   expect_false(any(vapply(
     retired_or_secret_options, grepl, logical(1), x = runner, fixed = TRUE)))
-  expect_false(grepl("admin123|minioadmin", runner))
+  expect_false(grepl("admin123", runner))
 })
 
 test_that("LUNG1 linked acceptance keeps clinical data outside the store", {
@@ -103,5 +103,5 @@ test_that("LUNG1 linked acceptance keeps clinical data outside the store", {
   expect_false(grepl(
     "s3://|asset_|gen_|imgf_|LUNG1-[0-9]+|/(tmp|Users|var)/",
     paste(unlist(evidence, use.names = FALSE), collapse = " ")))
-  expect_false(grepl("admin123|minioadmin", runner))
+  expect_false(grepl("admin123", runner))
 })

@@ -83,7 +83,7 @@ dsimaging-admin dataset publish \
 
 Make the store's node-side credentials available through environment variables
 and run the acceptance. For the local store produced by `store setup`, these
-are the `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` values in its protected
+are the `DSIMAGING_ACCESS_KEY` and `DSIMAGING_SECRET_KEY` values in its protected
 `.env` file; this root-credential fallback is only for the disposable local
 acceptance store. Opal, Armadillo, and protected deployments should use a
 read-only credential scoped to the one dataset prefix. Do not put either kind
@@ -183,7 +183,7 @@ Useful environment variables:
 - `LUNG1_ARMADILLO_URLS=url_a,url_b,url_c` for three distinct Armadillo nodes
 - `LUNG1_RUN_JOBS=FALSE` to reuse or wait/publish `datashield_radiomics_result.rds`
 - `LUNG1_ASYNC=TRUE` and `LUNG1_TIMEOUT=0` to kick off jobs and disconnect
-- `DSIMAGING_RESOURCE_ENDPOINT=http://minio.local:9000`
+- `DSIMAGING_RESOURCE_ENDPOINT=http://s3.institution.example:9000`
 - `OPAL_USER=administrator`; inject `OPAL_PASSWORD` from a secret manager or a
   non-echoing shell prompt for the local Opal validation pass
 

@@ -106,7 +106,7 @@ study and its evidence have not been rerun.
 
 The 422 LUNG1 patients are split reproducibly across three DataSHIELD sites —
 Site A holds 142 patients, Site B 143 and Site C 137 — and published with
-`dsimaging-admin` into an S3/MinIO-backed layout that is registered as an imaging
+`dsimaging-admin` into an S3-backed layout that is registered as an imaging
 resource on each of the three Opal servers. Every site keeps its own CT images,
 `GTV-1` tumour masks and sample metadata. The steps below show what the
 researcher runs once that server-side configuration is in place; images and masks

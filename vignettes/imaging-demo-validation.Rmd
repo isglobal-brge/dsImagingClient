@@ -76,7 +76,7 @@ all six workflow families completed with the expected ten local samples per
 site.
 
 The three synthetic collections are published with `dsimaging-admin` into the
-same S3/MinIO layout as the LUNG1 study, and each Opal resolves the shared
+same S3 layout as the LUNG1 study, and each Opal resolves the shared
 `r evidence$resource` resource to its own local dataset — `imaging_demo_a`,
 `imaging_demo_b` and `imaging_demo_c`. The analyst therefore works with a single
 resource handle while every site keeps its own images, masks and metadata. The
@@ -408,7 +408,7 @@ if (has_ggplot2) {
 
 The validation exercises the parts of `dsImaging` that matter for downstream
 DataSHIELD workflows: a resource-backed image collection can be initialized
-from Opal, the worker can materialize MinIO/S3 assets without analyst-side file
+from Opal, the worker can materialize S3 assets without analyst-side file
 access, derived image and mask assets can be published back into the server
 catalogue, and tabular outputs can be loaded into the DataSHIELD session for
 ordinary aggregate analysis.

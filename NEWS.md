@@ -1,5 +1,14 @@
 # Plug-and-play patient tables (development 0.7.0, 2026-12-03)
 
+* Add an analyst-only released-collection example: open the registered Resource,
+  calculate QC, assign patient measurements, merge clinical data and use ds.glm.
+  The same API works with filesystem and generic S3 Resources without analyst
+  credentials or configuration. Three-patient acceptance retains dsBase's GLM
+  refusal; a separate synthetic cohort demonstrates successful fitting.
+* Replace vendor-specific storage defaults and examples with generic S3 settings.
+  Server 0.7.0 reads full released collection relations while retaining schema-1
+  migration support; managers use its new Resource settings form/helper.
+
 * Add configurable per-organ Dice/HD95 assignments, a separate TotalSegmentator
   v1 constructor and LungMask inference controls. Binary metric defaults remain
   compatible. New analyst-only LCTSC, pediatric/AMOS, IBSI and RIDER examples

@@ -32,8 +32,8 @@ main <- function() {
   bucket <- env("DSIMAGING_BUCKET", "imaging-data")
   dataset <- env(
     "LUNG1_DATASET_ID", paste0("lung1_linked_site_", sub("site_", "", site)))
-  access_key <- env("DSIMAGING_ACCESS_KEY", env("MINIO_ROOT_USER"))
-  secret_key <- env("DSIMAGING_SECRET_KEY", env("MINIO_ROOT_PASSWORD"))
+  access_key <- env("DSIMAGING_ACCESS_KEY")
+  secret_key <- env("DSIMAGING_SECRET_KEY")
   if (!nzchar(access_key) || !nzchar(secret_key)) {
     stop("Supply store credentials through the environment.", call. = FALSE)
   }

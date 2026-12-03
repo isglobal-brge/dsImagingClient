@@ -48,9 +48,9 @@ admin_python <- env("DSIMAGING_ADMIN_PYTHON", Sys.which("python3"))
 
 run_admin <- function(args) {
   base_args <- c(
-    "--endpoint", env("DSIMAGING_ENDPOINT", "http://127.0.0.1:9000"),
-    "--access-key", env("DSIMAGING_ACCESS_KEY", "minioadmin"),
-    "--secret-key", env("DSIMAGING_SECRET_KEY", "minioadmin123"),
+    "--endpoint", env("DSIMAGING_ENDPOINT", "http://127.0.0.1:19010"),
+    "--access-key", env("DSIMAGING_ACCESS_KEY", ""),
+    "--secret-key", env("DSIMAGING_SECRET_KEY", ""),
     "--bucket", env("DSIMAGING_BUCKET", "imaging-data")
   )
   if (nzchar(admin_cmd)) {
@@ -103,15 +103,15 @@ register_resource <- function(row) {
     "imaging+dataset://%s?endpoint=%s&bucket=%s&prefix=%s",
     row$dataset,
     url_encode(env("DSIMAGING_RESOURCE_ENDPOINT",
-                   "http://dsimaging-store-minio-1:9000")),
+                   "http://127.0.0.1:19010")),
     env("DSIMAGING_BUCKET", "imaging-data"),
     url_encode(file.path("datasets", row$dataset))
   )
   opal.resource_create(
     opal, project = opal_project, name = opal_resource, url = resource_url,
     description = "dsImaging validation demo resource",
-    identity = env("DSIMAGING_ACCESS_KEY", "minioadmin"),
-    secret = env("DSIMAGING_SECRET_KEY", "minioadmin123")
+    identity = env("DSIMAGING_ACCESS_KEY", ""),
+    secret = env("DSIMAGING_SECRET_KEY", "")
   )
 }
 

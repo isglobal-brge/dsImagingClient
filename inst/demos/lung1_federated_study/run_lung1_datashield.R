@@ -46,7 +46,7 @@ resource_project <- if (identical(resource_target, "opal")) {
 }
 resource_name <- env("LUNG1_RESOURCE_NAME",
                      env("LUNG1_OPAL_RESOURCE", "lung1_study"))
-resource_endpoint <- env("DSIMAGING_RESOURCE_ENDPOINT", "http://minio.local:9000")
+resource_endpoint <- env("DSIMAGING_RESOURCE_ENDPOINT", "http://s3.institution.example:9000")
 resource_plan_dir <- file.path(workdir, "resource-plans", resource_target)
 armadillo_urls <- csv_env("LUNG1_ARMADILLO_URLS")
 armadillo_url_keys <- tolower(sub("/+$", "", armadillo_urls))
