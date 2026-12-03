@@ -1,6 +1,6 @@
 # dsImagingClient 0.6.0 model bundle validation
 
-Task: `DSIMAGING_MODELS_2026-09-23`. Recorded 2026-09-23.
+Recorded 2026-09-23.
 
 Tested source: `7df0e011b12f9a8daa13bd3805ed6473305aa126` on
 `feat/model-bundles`, descended from v0.5.0 (`3be41ff`). The complete suite,
@@ -24,7 +24,7 @@ The complete suite passed **78 test cases and 493 expectations**, with
 - `run-suite.R` is the exact suite runner, copied unchanged from v0.5.0.
 - `environment.txt` records R, platform and dependency versions.
 
-Log copies normalize line endings and trailing whitespace only. Existing
+Log copies normalize line endings, trailing whitespace and machine-specific path prefixes. Existing
 validation receipts are unchanged.
 
 ## Commands
@@ -33,7 +33,7 @@ From `dsImagingClient/.validation/models`, after creating the detached checkout:
 
 ```sh
 set -e
-. /Users/david/Documents/GitHub/dsimaging-fix/dsImaging/.validation/env.sh
+. "${DSIMAGING_VALIDATION_ENV:?Set this to your validation env.sh}"
 git -C checkout status --porcelain > logs/status-before.txt
 git -C checkout rev-parse HEAD > logs/commit.txt
 Rscript checkout/inst/validation/v0.5.0/run-suite.R dsImagingClient "$PWD/checkout" logs/test-cases.csv > logs/test-suite.txt 2>&1
@@ -57,3 +57,6 @@ do not claim live server/HPC execution or clinical accuracy. Server receipts
 cover synthetic bundle installation and actual runner processes with fake
 providers. Vignettes render existing static study evidence and do not rerun
 historical model experiments.
+
+Portability note: recorded personal path prefixes are replaced by repository-relative
+paths or `<python-environment>`; historical results and source identities are unchanged.

@@ -29,8 +29,10 @@ run_glm <- logical_env("LUNG1_RUN_GLM", "TRUE")
 timeout <- as.numeric(env("LUNG1_TIMEOUT", "1800"))
 poll_interval <- as.numeric(env("LUNG1_POLL_INTERVAL", "60"))
 batch_size <- as.integer(env("LUNG1_BATCH_SIZE", "1"))
-admin_python <- env("DSIMAGING_ADMIN_PYTHON", "/opt/homebrew/bin/python3.11")
-if (!file.exists(admin_python)) admin_python <- Sys.which("python3")
+admin_python <- env("DSIMAGING_ADMIN_PYTHON", unname(Sys.which("python3")))
+if (publish && !nzchar(admin_python)) {
+  stop("Publication requires Python 3 on PATH or DSIMAGING_ADMIN_PYTHON.", call. = FALSE)
+}
 admin_profile <- env("DSIMAGING_PROFILE", "")
 dataset_prefix <- env("LUNG1_DATASET_PREFIX", "lung1_site")
 dataset_suffixes <- c(a = "a", b = "b", c = "c")

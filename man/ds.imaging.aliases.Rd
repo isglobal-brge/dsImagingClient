@@ -18,5 +18,5 @@ This function always errors with migration guidance.
 }
 \description{
 Shows human-friendly names pointing to specific asset versions.
-Example: "default_lung_mask" -> asset_20260319_...
+Example: "default_lung_mask" points to a versioned asset identifier.
 }

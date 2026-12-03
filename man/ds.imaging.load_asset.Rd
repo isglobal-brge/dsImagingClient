@@ -79,8 +79,9 @@ into the DataSHIELD session so standard analysis packages can operate on it.
 \examples{
 \dontrun{
 # conns <- DSI::datashield.login(...)  # live DataSHIELD session
+status <- ds.imaging.workflow.status(conns, "radiomics_job")
 ds.imaging.radiomics.load_features(conns,
-  asset_id = "asset_20260831_134344_b7b9f89e", symbol = "radiomics",
+  asset_id = status, symbol = "radiomics",
   handle = "img")
 }
 }

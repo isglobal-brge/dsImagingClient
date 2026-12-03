@@ -13,14 +13,14 @@
   },
   "assets": {
     "existing_mask_radiomics": {
-      "opal1": "asset_20260526_134318_b3cf4fbc",
-      "opal2": "asset_20260526_134353_4dc60e83",
-      "opal3": "asset_20260526_134422_ebc6d090"
+      "opal1": "asset_example_04",
+      "opal2": "asset_example_05",
+      "opal3": "asset_example_06"
     },
     "segmented_radiomics": {
-      "opal1": "asset_20260526_134519_241ec0e6",
-      "opal2": "asset_20260526_134621_d78ece15",
-      "opal3": "asset_20260526_134718_d8ed42f7"
+      "opal1": "asset_example_07",
+      "opal2": "asset_example_08",
+      "opal3": "asset_example_09"
     }
   },
   "dimensions": {
@@ -84,7 +84,7 @@
   "generic_assets": {
     "opal1": {
       "mask_connected_components": {
-        "asset_id": "asset_20260526_134223_a96f0661",
+        "asset_id": "asset_example_10",
         "dataset_id": "imaging_demo_a",
         "kind": "mask_root",
         "modality": null,
@@ -137,7 +137,7 @@
         "parents": {}
       },
       "crop_to_mask": {
-        "asset_id": "asset_20260526_134230_c9c9d6ea",
+        "asset_id": "asset_example_11",
         "dataset_id": "imaging_demo_a",
         "kind": "image_root",
         "modality": null,
@@ -173,7 +173,7 @@
         "parents": {}
       },
       "qc_metrics": {
-        "asset_id": "asset_20260526_133952_6e6569af",
+        "asset_id": "asset_example_12",
         "dataset_id": "imaging_demo_a",
         "kind": "qc_table",
         "modality": null,
@@ -218,7 +218,7 @@
         "parents": {}
       },
       "embeddings": {
-        "asset_id": "asset_20260526_134238_15d1d092",
+        "asset_id": "asset_example_13",
         "dataset_id": "imaging_demo_a",
         "kind": "embedding_table",
         "modality": null,
@@ -270,7 +270,7 @@
     },
     "opal2": {
       "mask_connected_components": {
-        "asset_id": "asset_20260526_134224_11e855b3",
+        "asset_id": "asset_example_14",
         "dataset_id": "imaging_demo_b",
         "kind": "mask_root",
         "modality": null,
@@ -323,7 +323,7 @@
         "parents": {}
       },
       "crop_to_mask": {
-        "asset_id": "asset_20260526_134230_b0957aba",
+        "asset_id": "asset_example_15",
         "dataset_id": "imaging_demo_b",
         "kind": "image_root",
         "modality": null,
@@ -359,7 +359,7 @@
         "parents": {}
       },
       "qc_metrics": {
-        "asset_id": "asset_20260526_134207_0231b4cf",
+        "asset_id": "asset_example_16",
         "dataset_id": "imaging_demo_b",
         "kind": "qc_table",
         "modality": null,
@@ -404,7 +404,7 @@
         "parents": {}
       },
       "embeddings": {
-        "asset_id": "asset_20260526_134237_2e859ad7",
+        "asset_id": "asset_example_17",
         "dataset_id": "imaging_demo_b",
         "kind": "embedding_table",
         "modality": null,
@@ -456,7 +456,7 @@
     },
     "opal3": {
       "mask_connected_components": {
-        "asset_id": "asset_20260526_134223_23862112",
+        "asset_id": "asset_example_18",
         "dataset_id": "imaging_demo_c",
         "kind": "mask_root",
         "modality": null,
@@ -509,7 +509,7 @@
         "parents": {}
       },
       "crop_to_mask": {
-        "asset_id": "asset_20260526_134232_a7269661",
+        "asset_id": "asset_example_19",
         "dataset_id": "imaging_demo_c",
         "kind": "image_root",
         "modality": null,
@@ -545,7 +545,7 @@
         "parents": {}
       },
       "qc_metrics": {
-        "asset_id": "asset_20260526_134209_b5b7b783",
+        "asset_id": "asset_example_20",
         "dataset_id": "imaging_demo_c",
         "kind": "qc_table",
         "modality": null,
@@ -590,7 +590,7 @@
         "parents": {}
       },
       "embeddings": {
-        "asset_id": "asset_20260526_134238_28162089",
+        "asset_id": "asset_example_21",
         "dataset_id": "imaging_demo_c",
         "kind": "embedding_table",
         "modality": null,
@@ -688,21 +688,21 @@
     },
     "mask_connected_components": {
       "opal1": {
-        "asset_id": "asset_20260526_134223_a96f0661",
+        "asset_id": "asset_example_10",
         "kind": "mask_root",
         "completed": 10,
         "failed": 0,
         "pass": true
       },
       "opal2": {
-        "asset_id": "asset_20260526_134224_11e855b3",
+        "asset_id": "asset_example_14",
         "kind": "mask_root",
         "completed": 10,
         "failed": 0,
         "pass": true
       },
       "opal3": {
-        "asset_id": "asset_20260526_134223_23862112",
+        "asset_id": "asset_example_18",
         "kind": "mask_root",
         "completed": 10,
         "failed": 0,
@@ -711,21 +711,21 @@
     },
     "crop_to_mask": {
       "opal1": {
-        "asset_id": "asset_20260526_134230_c9c9d6ea",
+        "asset_id": "asset_example_11",
         "kind": "image_root",
         "completed": 10,
         "failed": 0,
         "pass": true
       },
       "opal2": {
-        "asset_id": "asset_20260526_134230_b0957aba",
+        "asset_id": "asset_example_15",
         "kind": "image_root",
         "completed": 10,
         "failed": 0,
         "pass": true
       },
       "opal3": {
-        "asset_id": "asset_20260526_134232_a7269661",
+        "asset_id": "asset_example_19",
         "kind": "image_root",
         "completed": 10,
         "failed": 0,
@@ -786,5 +786,6 @@
   },
   "overall_pass": true,
   "artifact_type": "sanitized_demo_fixture",
-  "publication_note": "Recorded synthetic validation results; server job capabilities and node-local artifact paths removed."
+  "publication_note": "Recorded synthetic validation results; server job capabilities and node-local artifact paths removed.",
+  "identifier_note": "Run-local asset and generation identifiers are replaced by stable illustrative identifiers; numerical results are unchanged."
 }

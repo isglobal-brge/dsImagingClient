@@ -1,6 +1,6 @@
 # dsImagingClient 0.5.0 SEG and labelled-dose admission receipt
 
-Task: `DSIMAGING_RAISE2_2026-09-23`. Recorded 2026-09-23.
+Recorded 2026-09-23.
 
 The tested source commit is `764a0ad274c7c7f0e3e6486f49c3262228b43ce9`
 on `feat/admit-rt-wsi-monai`. The full suite, source-package build and package
@@ -26,17 +26,17 @@ The repeated test runs are not added together.
 - `run-suite.R`: exact local test runner, unchanged from the earlier receipt.
 - `commit.txt`, `status-before.txt`, `status-after.txt`: checkout evidence.
 
-Text log copies normalize line endings and trailing whitespace only.
+Text log copies normalize line endings, trailing whitespace and machine-specific path prefixes.
 Earlier admission receipts and results remain unchanged in the parent directory.
 
 ## Commands and environment
 
 These commands ran from
-`/Users/david/Documents/GitHub/dsimaging-fix/dsImagingClient/.validation/admission2`:
+`dsImagingClient/.validation/admission2`:
 
 ```sh
 set -e
-. /Users/david/Documents/GitHub/dsimaging-fix/dsImaging/.validation/env.sh
+. "${DSIMAGING_VALIDATION_ENV:?Set this to your validation env.sh}"
 git -C checkout status --porcelain > logs/status-before.txt
 git -C checkout rev-parse HEAD > logs/commit.txt
 Rscript checkout/inst/validation/v0.5.0/run-suite.R dsImagingClient "$PWD/checkout" logs/test-cases.csv > logs/test-suite.txt 2>&1
@@ -67,3 +67,6 @@ execution. Synthetic image decoding and exact patient/source association
 tests belong to the separate server receipt. Client vignettes render their
 bundled static evidence; this validation does not rerun the historical LUNG1
 study or establish clinical accuracy.
+
+Portability note: recorded personal path prefixes are replaced by repository-relative
+paths or `<python-environment>`; historical results and source identities are unchanged.

@@ -73,8 +73,9 @@ ds.imaging.asset <- function(conns = NULL, asset_id, dataset_id = NULL, datasour
 #' @examples
 #' \dontrun{
 #' # conns <- DSI::datashield.login(...)  # live DataSHIELD session
+#' status <- ds.imaging.workflow.status(conns, "radiomics_job")
 #' ds.imaging.radiomics.load_features(conns,
-#'   asset_id = "asset_20260831_134344_b7b9f89e", symbol = "radiomics",
+#'   asset_id = status, symbol = "radiomics",
 #'   handle = "img")
 #' }
 #' @export
@@ -334,7 +335,7 @@ ds.imaging.radiomics.load_features <- function(conns = NULL, dataset_id = NULL,
 #' Legacy dataset alias listing
 #'
 #' Shows human-friendly names pointing to specific asset versions.
-#' Example: "default_lung_mask" -> asset_20260319_...
+#' Example: "default_lung_mask" points to a versioned asset identifier.
 #'
 #' @param conns DSI connections object.
 #' @param dataset_id Character; the dataset identifier.

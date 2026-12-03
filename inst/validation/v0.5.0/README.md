@@ -1,6 +1,6 @@
 # dsImagingClient 0.5.0 admission validation receipt
 
-Task: `DSIMAGING_RAISE_2026-09-23`. Recorded 2026-09-23.
+Recorded 2026-09-23.
 
 The tested source commit is `e723ba9112f693d92d9ae51932c73d2e282b86da` on `feat/admit-rt-wsi-monai`,
 branched from `v0.4.0`. Tests, source-package build and package check ran from
@@ -18,7 +18,7 @@ The complete local suite contains 70 test cases and passed
 0 errors, 0 warnings and 0 notes. Its installed-package test run independently
 reported 409 passes and 0 skip(s).
 Repeated test runs are not added together when reporting totals.
-Captured text records normalize line endings and trailing whitespace only.
+Captured text records normalize line endings, trailing whitespace and machine-specific path prefixes.
 
 - `results.csv`: combined server/client validation summary with exact source commits.
 - `test-cases.csv`: this package's per-case testthat results and timing.
@@ -35,7 +35,7 @@ The client has no skips.
 
 ## Commands and environment
 
-The commands below were executed in `/Users/david/Documents/GitHub/dsimaging-fix/dsImagingClient`
+The commands below were executed in `dsImagingClient`
 with shell failure propagation enabled. Server and client validation ran in
 parallel, each command remaining in the foreground of its shell.
 
@@ -91,7 +91,7 @@ no push was performed.
 
 ## Additional SEG and labelled-dose admission, 2026-09-23
 
-Task `DSIMAGING_RAISE2_2026-09-23` extends the earlier admission with DICOM SEG
+The second admission validation extends the earlier admission with DICOM SEG
 selection and analyst-declared labelled-dose ROI requests. The separate
 [admission2 receipt](admission2/README.md) records the final tested client
 source `764a0ad274c7c7f0e3e6486f49c3262228b43ce9`: 75 complete-suite cases,
@@ -101,3 +101,6 @@ and notes. Its installed-package tests independently passed 479 expectations.
 The detached checkout was clean before and after validation. Earlier text,
 logs and CSV results above are retained as evidence of the original admission;
 the route limitations in that original receipt describe its earlier scope.
+
+Portability note: recorded personal path prefixes are replaced by repository-relative
+paths or `<python-environment>`; historical results and source identities are unchanged.

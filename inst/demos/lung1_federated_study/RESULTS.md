@@ -1,6 +1,6 @@
 # Current Results
 
-> Historical public-data engineering record. Exact counts, identifiers, and
+> Historical public-data engineering record. Recorded counts and
 > summaries below were collected by the local administrator from the public
 > LUNG1 dataset; they are not DataSHIELD-safe outputs or a template for a
 > protected cohort. For the current opaque table-to-imaging-to-dsFlower path,
@@ -44,13 +44,13 @@ Prepared local site folders:
 | `site_b` | `lung1_full_site_b` | 143 | 143 | 143 |
 | `site_c` | `lung1_full_site_c` | 137 | 137 | 137 |
 
-Published collection assets:
+Published collection assets (run-local identifiers replaced by stable illustrative identifiers):
 
 | Opal | dataset | generation | asset |
 |---|---|---|---|
-| `opal1` | `lung1_full_site_a` | `gen_20260509_152105_9e354de9` | `asset_20260509_165902_42b9b1a5` |
-| `opal2` | `lung1_full_site_b` | `gen_20260509_152108_8cf5c55f` | `asset_20260509_170056_0bfdbf8e` |
-| `opal3` | `lung1_full_site_c` | `gen_20260509_152110_b82b5785` | `asset_20260509_170057_9a3db2ab` |
+| `opal1` | `lung1_full_site_a` | `gen_example_01` | `asset_example_01` |
+| `opal2` | `lung1_full_site_b` | `gen_example_02` | `asset_example_02` |
+| `opal3` | `lung1_full_site_c` | `gen_example_03` | `asset_example_03` |
 
 DataSHIELD loaded dimensions after `ds.imaging.radiomics.load_features()` with
 clinical metadata:
