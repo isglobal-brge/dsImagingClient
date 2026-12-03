@@ -20,5 +20,6 @@ Returns only a coarse state and completion flag from every server. The
 public tracking id can be saved and rediscovered through the shared
 dsHPC queue. After successful publication each server also returns its own
 opaque asset identifier; no execution-child id, path, roster, or exact
-progress count crosses the DataSHIELD boundary.
+progress count crosses the DataSHIELD boundary. When known, the server also
+returns the sealed effective-settings and runtime fingerprints.
 }

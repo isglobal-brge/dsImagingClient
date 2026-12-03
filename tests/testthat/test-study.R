@@ -174,6 +174,25 @@ test_that("public projections reject malformed identities and discard private ex
   expect_error(run$wait(timeout = 0), "failed or was cancelled on: site_a")
 })
 
+test_that("references use sealed runtime identities and reject changed science or runtime", {
+  state <- local_study_fixture()
+  run <- ds.imaging.open(state$conns, "images")$radiomics(masks = "masks")$submit()
+  for (site in names(state$status)) {
+    state$status[[site]]$effective_settings_fingerprint <- state$hash
+    state$status[[site]]$runtime_fingerprint <- strrep("d", 64)
+  }
+  reference <- run$reference()
+  expect_identical(unname(reference$runtime_fingerprints), rep(strrep("d", 64), 2))
+  expect_identical(run$status()$site_a$effective_settings_fingerprint, state$hash)
+  state$status$site_a$runtime_fingerprint <- strrep("e", 64)
+  expect_error(run$status(), "runtime fingerprint changed")
+  state$status$site_a$runtime_fingerprint <- strrep("d", 64)
+  state$status$site_a$effective_settings_fingerprint <- strrep("e", 64)
+  expect_error(run$status(), "scientific fingerprint differs")
+  state$status$site_a$effective_settings_fingerprint <- "/srv/private/settings.yaml"
+  expect_error(run$status(), "invalid response")
+})
+
 test_that("plan inputs cannot smuggle paths or revive voxel profiles", {
   state <- local_study_fixture()
   study <- ds.imaging.open(state$conns, "images")
@@ -184,6 +203,8 @@ test_that("plan inputs cannot smuggle paths or revive voxel profiles", {
     "region-based profile")
   expect_error(study$radiomics(masks = "masks", settings = list(bin_width = NA_real_)),
     "Invalid radiomics setting")
+  expect_error(study$radiomics(masks = "masks", batch_size = 101L),
+    "1 through 100")
   expect_error(ds.imaging.radiomics.profile.voxel_firstorder(), "removed in 0.7.0")
 })
 

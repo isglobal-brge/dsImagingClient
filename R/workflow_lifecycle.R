@@ -6,7 +6,8 @@
 #' public tracking id can be saved and rediscovered through the shared
 #' dsHPC queue. After successful publication each server also returns its own
 #' opaque asset identifier; no execution-child id, path, roster, or exact
-#' progress count crosses the DataSHIELD boundary.
+#' progress count crosses the DataSHIELD boundary. When known, the server also
+#' returns the sealed effective-settings and runtime fingerprints.
 #'
 #' @param conns DSI connections object.
 #' @param workflow A workflow submission returned by a \code{ds.imaging.*}
@@ -185,6 +186,17 @@ ds.imaging.workflow.destroy <- function(conns, workflow) {
       stop("Workflow status returned an invalid response.", call. = FALSE)
     }
     out$tracking_id <- tracking_id
+  }
+  for (field in c("effective_settings_fingerprint", "runtime_fingerprint")) {
+    if (field %in% fields) {
+      value_hash <- .imaging_tracking_plain_vector(value[[field, exact = TRUE]],
+        "character", "Workflow status returned an invalid response.")
+      if (length(value_hash) != 1L || is.na(value_hash) ||
+          !grepl("^[0-9a-f]{64}$", value_hash)) {
+        stop("Workflow status returned an invalid response.", call. = FALSE)
+      }
+      out[[field]] <- value_hash
+    }
   }
   out
 }

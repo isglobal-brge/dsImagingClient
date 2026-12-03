@@ -146,8 +146,8 @@ ds.imaging.open <- function(conns, resource, symbol = NULL) {
   }
   if (!is.numeric(batch_size) || length(batch_size) != 1L ||
       is.na(batch_size) || !is.finite(batch_size) || batch_size < 1L ||
-      batch_size > 1000L || batch_size != floor(batch_size)) {
-    stop("batch_size must be an integer from 1 through 1000.", call. = FALSE)
+      batch_size > 100L || batch_size != floor(batch_size)) {
+    stop("batch_size must be an integer from 1 through 100.", call. = FALSE)
   }
   request <- list(handle = handle, segmenter = segmenter, profile = profile,
                   batch_size = as.integer(batch_size))
@@ -274,8 +274,27 @@ ds.imaging.open <- function(conns, resource, symbol = NULL) {
 .imaging_new_run <- function(conns, handle, submission, profile, fingerprints) {
   last_status <- NULL
   ids <- submission$tracking_id
+  sealed_runtime <- stats::setNames(rep(NA_character_, length(conns)), names(conns))
   status <- function() {
     values <- .imaging_status_by_site(conns, submission)
+    for (site in names(values)) {
+      scientific <- values[[site]]$effective_settings_fingerprint
+      if (!is.null(scientific) && !identical(scientific,
+          fingerprints$effective_settings_fingerprints[[site]])) {
+        stop("Workflow scientific fingerprint differs from the checked plan.",
+             call. = FALSE)
+      }
+      runtime <- values[[site]]$runtime_fingerprint
+      if (!is.null(runtime)) {
+        if (!is.na(sealed_runtime[[site]]) &&
+            !identical(runtime, sealed_runtime[[site]])) {
+          stop("Sealed workflow runtime fingerprint changed unexpectedly.",
+               call. = FALSE)
+        }
+        sealed_runtime[[site]] <<- runtime
+        fingerprints$runtime_fingerprints[[site]] <<- runtime
+      }
+    }
     if (all(vapply(values, function(x) !is.null(x$tracking_id), logical(1)))) {
       current_ids <- vapply(values, `[[`, character(1), "tracking_id")
       if (!is.null(ids) && !identical(unname(current_ids),
@@ -288,7 +307,9 @@ ds.imaging.open <- function(conns, resource, symbol = NULL) {
     values
   }
   reference <- function() {
-    if (is.null(ids)) status()
+    # Read the sealed runtime identity before making the first recovery file.
+    # Subsequent status/wait calls continue to validate its immutability.
+    if (is.null(ids) || is.null(last_status)) status()
     if (is.null(ids)) stop("A recovery reference is not available yet.", call. = FALSE)
     out <- c(list(schema = "dsimaging_run_v1", operation = "radiomics",
       profile = profile, tracking_ids = .imaging_tracking_ids_by_server(conns, ids)),

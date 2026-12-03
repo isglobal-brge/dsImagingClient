@@ -40,7 +40,8 @@ against the snapshot used for submission.
 
 \code{run$status()} and \code{run$result()} return a named list for every site,
 including a single-site study. They expose only coarse state, completion,
-public tracking IDs and published asset IDs. \code{run$wait(timeout = 240,
+public tracking IDs, published asset IDs and sealed scientific/runtime
+fingerprints when known. \code{run$wait(timeout = 240,
 poll_interval = 1)} includes validated server publication and returns the run
 invisibly on success. Failure, cancellation or timeout raises an error; timeout
 does not cancel the servers. \code{run$assign(symbol, columns = NULL,
@@ -49,7 +50,11 @@ inside each server. The optional automatic metadata join adds only the
 manifest-declared label. No feature rows are returned.
 
 Save only \code{run$reference()}, a plain versioned list of public tracking IDs,
-profile name and per-site scientific/runtime fingerprints. Live study, plan and
+profile name and per-site scientific/runtime fingerprints. Status supplies the
+sealed workflow identity when available; the first reference queries status to
+replace the preflight runtime identity. Scientific identity must match preflight,
+and a sealed runtime identity may not change across subsequent status calls.
+Live study, plan and
 run methods retain authenticated connections and must not be used as recovery
 files. After a fresh login, open the authorized Resource and call
 \code{study$recover(reference)}. Tracking IDs grant no authorization and an old

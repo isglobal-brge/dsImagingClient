@@ -9,7 +9,9 @@
   The compatibility collection and chained-workflow wrappers use the same
   status/polling contract. Failure and cancellation stop waiting immediately.
 * `run$reference()` returns a plain recovery document with public tracking IDs,
-  profile name and fingerprints. Reconnect with fresh Resource authorization,
+  profile name and fingerprints. Status refreshes the sealed runtime identity,
+  requires scientific agreement with preflight and rejects runtime changes once
+  the sealed identity is known. Reconnect with fresh Resource authorization,
   then use `study$recover(reference)`. An old session symbol cannot recover work.
 * `study$reference("images_ref")` and `ds.imaging.reference()` assign opaque
   references for trusted server packages without Python, radiomics or dsHPC.
