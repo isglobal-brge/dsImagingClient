@@ -1,4 +1,14 @@
-# dsImagingClient 0.7.0
+# dsImagingClient 0.7.0 (unreleased)
+
+* Preserve the analyst API while migrating server execution and shared observation
+  to dsHPC/dsHPCClient 0.5.0. No runner, job-spec, image, mount or key argument is
+  exposed. Administrators must follow the server's SDK migration notes.
+* Add `ds.imaging.foundation_model()` for the frozen Pai CT capability. The
+  historical a21 profile is the default; outputs are opaque server-side assets.
+* Add `ds.imaging.evaluate()`, `.auc()`, `.cox()`, `.concordance()` and `.km()` for
+  approved frozen protocols. Add `.meta()` for fixed effects or DerSimonian–Laird
+  random effects on log HR or logit AUC/C. Suppressed sites cannot be silently
+  omitted. These are meta-analyses of site estimands, not pooled patient metrics.
 
 * Add `ds.imaging.open()` and the study → radiomics plan → check → submit →
   wait → assign API. Preflight reports per-site capability states, effective
