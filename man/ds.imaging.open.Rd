@@ -54,6 +54,9 @@ profile name and per-site scientific/runtime fingerprints. Status supplies the
 sealed workflow identity when available; the first reference queries status to
 replace the preflight runtime identity. Scientific identity must match preflight,
 and a sealed runtime identity may not change across subsequent status calls.
+Recovery verifies both saved fingerprints on its first status call and fails
+if either is missing or different. Save a recovery reference after the server
+provides its sealed fingerprints.
 Live study, plan and
 run methods retain authenticated connections and must not be used as recovery
 files. After a fresh login, open the authorized Resource and call

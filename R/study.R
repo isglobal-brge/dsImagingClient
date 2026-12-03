@@ -75,7 +75,7 @@ ds.imaging.open <- function(conns, resource, symbol = NULL) {
       .imaging_new_run(conns, handle, submission,
         profile = reference$profile,
         fingerprints = reference[c("effective_settings_fingerprints",
-                                    "runtime_fingerprints")])
+                                    "runtime_fingerprints")], recovering = TRUE)
     },
     close = function() {
       if (!closed) ds.imaging.destroy(conns, symbol = handle)
@@ -271,20 +271,26 @@ ds.imaging.open <- function(conns, resource, symbol = NULL) {
   }
 }
 
-.imaging_new_run <- function(conns, handle, submission, profile, fingerprints) {
+.imaging_new_run <- function(conns, handle, submission, profile, fingerprints,
+                             recovering = FALSE) {
   last_status <- NULL
   ids <- submission$tracking_id
-  sealed_runtime <- stats::setNames(rep(NA_character_, length(conns)), names(conns))
+  sealed_runtime <- if (recovering) fingerprints$runtime_fingerprints else
+    stats::setNames(rep(NA_character_, length(conns)), names(conns))
   status <- function() {
     values <- .imaging_status_by_site(conns, submission)
     for (site in names(values)) {
       scientific <- values[[site]]$effective_settings_fingerprint
+      runtime <- values[[site]]$runtime_fingerprint
+      if (recovering && (is.null(scientific) || is.null(runtime))) {
+        stop("Recovered workflow fingerprints are unavailable; the saved ",
+             "reference could not be verified.", call. = FALSE)
+      }
       if (!is.null(scientific) && !identical(scientific,
           fingerprints$effective_settings_fingerprints[[site]])) {
         stop("Workflow scientific fingerprint differs from the checked plan.",
              call. = FALSE)
       }
-      runtime <- values[[site]]$runtime_fingerprint
       if (!is.null(runtime)) {
         if (!is.na(sealed_runtime[[site]]) &&
             !identical(runtime, sealed_runtime[[site]])) {

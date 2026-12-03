@@ -71,7 +71,10 @@ and per-site scientific/runtime fingerprints. The first call queries status and
 uses the sealed workflow runtime identity when the server provides it; before
 that identity is available the preflight fingerprint is retained. Scientific
 identity must match the checked plan, and a sealed runtime identity cannot
-change across subsequent status calls. The reference contains no connection,
+change across subsequent status calls. Recovery verifies both saved fingerprints
+on its first status call; missing or changed fingerprints fail closed. For a
+recoverable reference, save after the server provides its sealed fingerprints.
+The reference contains no connection,
 credential, storage path or private bearer. Live study, plan and run methods
 retain authenticated connections: save the reference rather than the live
 object. Public tracking IDs do not authorize data access. Recovery requires the

@@ -13,7 +13,9 @@ local_study_fixture <- function(sites = c("site_a", "site_b"),
     effective_settings_fingerprint = state$hash,
     runtime_fingerprint = state$runtime)), sites)
   state$status <- stats::setNames(lapply(sites, function(site) list(
-    state = "RUNNING", is_done = FALSE, tracking_id = state$ids[[site]])), sites)
+    state = "RUNNING", is_done = FALSE, tracking_id = state$ids[[site]],
+    effective_settings_fingerprint = state$hash,
+    runtime_fingerprint = state$runtime)), sites)
   state$submitted <- list()
   state$assigned <- NULL
   state$recovered <- NULL
@@ -191,6 +193,25 @@ test_that("references use sealed runtime identities and reject changed science o
   expect_error(run$status(), "scientific fingerprint differs")
   state$status$site_a$effective_settings_fingerprint <- "/srv/private/settings.yaml"
   expect_error(run$status(), "invalid response")
+})
+
+test_that("first recovered status verifies both saved fingerprints", {
+  state <- local_study_fixture()
+  study <- ds.imaging.open(state$conns, "images")
+  reference <- study$radiomics(masks = "masks")$submit()$reference()
+  recovered <- study$recover(reference)
+  state$status$site_a$runtime_fingerprint <- strrep("d", 64)
+  expect_error(recovered$status(), "runtime fingerprint changed")
+  state$status$site_a$runtime_fingerprint <- state$runtime
+  state$status$site_a$effective_settings_fingerprint <- strrep("e", 64)
+  expect_error(recovered$status(), "scientific fingerprint differs")
+  state$status$site_a$effective_settings_fingerprint <- NULL
+  expect_error(recovered$status(), "fingerprints are unavailable")
+  state$status$site_a$effective_settings_fingerprint <- state$hash
+  state$status$site_a$runtime_fingerprint <- NULL
+  expect_error(recovered$status(), "fingerprints are unavailable")
+  state$status$site_a$runtime_fingerprint <- state$runtime
+  expect_identical(recovered$reference(), reference)
 })
 
 test_that("plan inputs cannot smuggle paths or revive voxel profiles", {

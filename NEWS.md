@@ -11,7 +11,9 @@
 * `run$reference()` returns a plain recovery document with public tracking IDs,
   profile name and fingerprints. Status refreshes the sealed runtime identity,
   requires scientific agreement with preflight and rejects runtime changes once
-  the sealed identity is known. Reconnect with fresh Resource authorization,
+  the sealed identity is known. Recovery verifies both saved fingerprints on
+  its first status call and rejects missing or changed identities.
+  Reconnect with fresh Resource authorization,
   then use `study$recover(reference)`. An old session symbol cannot recover work.
 * `study$reference("images_ref")` and `ds.imaging.reference()` assign opaque
   references for trusted server packages without Python, radiomics or dsHPC.
