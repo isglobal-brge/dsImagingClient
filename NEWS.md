@@ -1,3 +1,46 @@
+# dsImagingClient 0.7.0
+
+* Add `ds.imaging.open()` and the study → radiomics plan → check → submit →
+  wait → assign API. Preflight reports per-site capability states, effective
+  scientific fingerprints and runtime identities. Submission rechecks readiness,
+  rejects scientific disagreement and pins the expected effective profile hash.
+* `run$wait()` includes validated server publication; `run$status()` and
+  `run$result()` always return named per-site results, including a single site.
+  The compatibility collection and chained-workflow wrappers use the same
+  status/polling contract. Failure and cancellation stop waiting immediately.
+* `run$reference()` returns a plain recovery document with public tracking IDs,
+  profile name and fingerprints. Reconnect with fresh Resource authorization,
+  then use `study$recover(reference)`. An old session symbol cannot recover work.
+* `study$reference("images_ref")` and `ds.imaging.reference()` assign opaque
+  references for trusted server packages without Python, radiomics or dsHPC.
+  No image data, paths, credentials or private bearer is returned to the analyst.
+* Support the DSI 1.5 assignment signatures while retaining exact per-site ACKs;
+  pass `errors.print` only to versions that support it. Requirements are now
+  explicit: R >= 4.2 and DSI >= 1.5. The client does not require Python or dsHPC.
+* The former voxel profile constructor now fails with migration guidance. It
+  never implemented voxel execution; use a supported region-based profile.
+* Correct documentation: complete-collection reuse, fresh authorization for
+  recovery, automatic joins limited to the declared label, no IBSI-conformance
+  claim from a profile name. Remove the stale generated pkgdown snapshot; rebuild
+  it from this source release before publishing documentation.
+
+## Migration from 0.6.x
+
+Existing `ds.imaging.*` domain entry points remain available. New studies should
+use the object API documented in `README.md`. `ds.imaging.radiomics.profile.aerts_signature()` still defaults to historical v1; the new study API defaults
+explicitly to `aerts_signature:v2`. Select your intended profile in both cases.
+The server now reports published success as `PUBLISHED` with `is_done = TRUE`;
+code comparing collection publication to `ACTIVE` must use `PUBLISHED` instead.
+A successful status means validation and publication finished, rather than only
+that workers stopped. Do not insert generic `ds.hpc.wait()` before imaging
+finalization. Save `run$reference()`, not live objects containing connections.
+
+Effective overrides now change the scientific computation in server 0.7.0.
+Recompute and review analyses that previously supplied non-default settings;
+old results cannot be interpreted as if those settings were applied. Voxel
+feature maps are unavailable. Prepared server capabilities are administrator
+managed; the analyst API never installs runtimes or downloads model weights.
+
 # dsImagingClient 0.6.0
 
 * Model listings and capabilities expose registered provider/task names,

@@ -10,6 +10,15 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
+<!-- 0.7.0 historical evidence notice -->
+
+This vignette records an earlier validation run and is retained as historical
+evidence. It is not a 0.7.0 acceptance result. Use the current README study API;
+0.7.0 fixes effective overrides, uses `PUBLISHED` success, and requires fresh
+Resource authorization plus saved public tracking IDs for recovery. Automatic
+metadata joins include only the declared label.
+
+
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 has_ggplot2 <- requireNamespace("ggplot2", quietly = TRUE)
@@ -150,7 +159,7 @@ result <- ds.imaging.radiomics.process_collection(
 
 **4. Publish and load the feature table.** Once collection status reports
 `is_done = TRUE`, commit the completed outputs to the asset catalogue and load
-them — with the joined clinical metadata — into a server-side DataSHIELD table.
+them, with the manifest-declared label, into a server-side DataSHIELD table.
 
 ```{r load, eval=FALSE}
 pub <- stats::setNames(lapply(names(conns), function(server) {
@@ -246,7 +255,7 @@ knitr::kable(loaded_dims)
 
 The published collection parquet schema is constrained by the historical v1
 profile to `sample_id` plus four radiomics features. The remaining loaded
-columns are clinical metadata joined by `sample_id`.
+columns contain the manifest-declared label joined by `sample_id`. Other clinical variables require an explicit authorized clinical-table join.
 
 ```{r comparison-data, include=FALSE}
 comparison <- lung1_evidence$comparison

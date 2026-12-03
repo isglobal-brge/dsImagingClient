@@ -10,6 +10,15 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
+<!-- 0.7.0 historical evidence notice -->
+
+This vignette records an earlier validation run and is retained as historical
+evidence. It is not a 0.7.0 acceptance result. Use the current README study API;
+0.7.0 fixes effective overrides, uses `PUBLISHED` success, and requires fresh
+Resource authorization plus saved public tracking IDs for recovery. Automatic
+metadata joins include only the declared label.
+
+
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 has_ggplot2 <- requireNamespace("ggplot2", quietly = TRUE)

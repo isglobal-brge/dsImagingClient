@@ -1,187 +1,122 @@
-# dsImagingClient
+# dsImagingClient 0.7.0
 
-`dsImagingClient` is the client-side DataSHIELD package for clinical imaging.
-It initializes imaging resources, queries dataset/asset metadata, builds
-segmentation and radiomics specs, submits dsHPC-backed image workflows, and
-monitors or publishes derived imaging assets.
+An analyst client for authorized imaging resources and server-side workflows.
+R >= 4.2 and DSI >= 1.5 are supported. The client requires neither Python nor
+`dsHPCClient` for the study API. Server capabilities are prepared and enabled by
+an administrator; analyst calls never install Python packages or model weights.
 
-## Core Usage
+## A radiomics study
 
 ```r
 library(dsImagingClient)
 
-ds.imaging.init(conns, resource = "dsdemo.imgct_demo", symbol = "img")
-ds.imaging.metadata(conns, handle = "img")
-ds.imaging.assets(conns, handle = "img")
-ds.imaging.capabilities(conns)
+study <- ds.imaging.open(conns, resource = "images")
+study$metadata()
+study$assets()
+plan <- study$radiomics(
+  masks = "masks", profile = "aerts_signature:v2",
+  settings = list(bin_width = 25))
+plan$check()
+run <- plan$submit()
+saveRDS(run$reference(), "radiomics-run.rds")
+run$wait(timeout = 240)
+run$assign("features")
+# Apply an approved DataSHIELD analysis to the server-side features symbol.
 ```
 
-## Segmentation And Radiomics
+`check()` returns a data frame in `$sites` containing configured, installed,
+validated, enabled and model-ready states, safe reason codes, the effective
+scientific fingerprint and the capability runtime fingerprint for each site.
+`$ready` requires every site to be ready and to agree on effective scientific
+settings. Different runtime identities are visible in `$runtime_agreement` and
+are allowed; assess whether those implementation differences suit your study.
+`submit()` repeats preflight and binds the expected scientific fingerprint to
+the server's immutable profile snapshot. Changes to a requested bin width,
+normalization, resampling or feature selection must affect that fingerprint.
 
-LungMask, TotalSegmentator, nnU-Net and MONAI use complete model bundles
-registered by each node's administrator. Before choosing a model, inspect its
-`provider`, `task`, `ready` and `manifest_sha256` in `ds.imaging.models(conns)`
-or the `models` field of `ds.imaging.capabilities(conns)`. These digests identify
-administrator-provisioned models, not patient data. A missing bundle, changed
-manifest or mismatched file causes failure before inference. Inference never
-downloads model weights. Analysts select names and never provide model paths.
-Existing masks and CT threshold segmentation require no weight bundle.
+The new study defaults to Aerts v2. The older `aerts_signature()` constructor
+continues to default to historical v1. Neither profile is a fitted prognostic
+model; a profile name containing `ibsi` is not a conformance certificate. Voxel
+feature maps are unavailable in 0.7.0 because the former profile did not execute
+voxel extraction.
+
+`run$status()` and `run$result()` always return named lists by site, even for
+one site. `wait()` polls the same server lifecycle and includes complete-roster
+validation and publication. Published success is `PUBLISHED` with `is_done = TRUE`.
+Failure, cancellation and timeout raise errors; a timeout leaves work running.
+Call `run$wait()` again or save the public reference and reconnect later.
+`assign()` returns invisibly TRUE after assigning every site's feature table.
+No feature rows, patient IDs, images or private execution children are returned.
+
+Optional `assign()` arguments are `columns`, `include_metadata` and
+`syntactic_names`. `include_metadata = TRUE` adds only the manifest-declared
+label. An explicit authorized clinical-table join is available through
+`ds.imaging.feature_view()`; arbitrary clinical metadata is not joined
+implicitly. Downstream methods must apply their own patient-aware disclosure
+controls. Reuse is for complete admitted collections, with continuation inside
+a generation; cross-workflow patient-level reuse is deliberately disabled.
+
+## Recover after a fresh login
 
 ```r
-ds.imaging.models(conns)
-segmenter <- ds.imaging.segmenter.lungmask("R231")
+# conns2 must use the same public site names as the saved reference.
+fresh <- ds.imaging.open(conns2, resource = "images")
+run <- fresh$recover(readRDS("radiomics-run.rds"))
+run$wait(timeout = 240)
+run$assign("features")
 ```
 
-An administrator first configures a complete, digest-pinned source recipe on
-each server, then installs through the existing protected endpoint:
+`run$reference()` is a plain versioned list of public tracking IDs, profile name
+and per-site scientific/runtime fingerprints. It contains no connection,
+credential, storage path or private bearer. Live study, plan and run methods
+retain authenticated connections: save the reference rather than the live
+object. Public tracking IDs do not authorize data access. Recovery requires the
+fresh Resource's exact admitted collection; session symbols are not durable
+recovery credentials. `ds.imaging.jobs(conns)` can rediscover public imaging
+roots, subject to the site's shared logical-queue disclosure policy.
+
+## Use images without radiomics
 
 ```r
-# Administrator session only; admin_key matches the node's dshpc.admin_key.
-ds.imaging.install_model(conns, admin_key, provider = "lungmask", task = "R231")
+study <- ds.imaging.open(conns, resource = "images")
+study$reference("images_ref", asset = "images")
+# Pass the symbol images_ref to an approved server-side consumer.
 ```
 
-Installation downloads and verifies every declared file and registers the
-manifest digest only after success. TotalSegmentator bundles must include the
-selected task's complete audited set of task, crop and auxiliary models.
-MONAI configurations and serialized models are trusted administrator material.
-See the server's `DESIGN_MODEL_BUNDLES.md` for recipes and supported profiles.
+Opening a file/CSV Resource, inspecting its public metadata and assigning a
+version-1 reference require no Python or compute execution. The image reference
+stays in each server session. Trusted server packages resolve it through the
+`dsImaging::imagingResolveReference()` integration API and keep private routes,
+patient mappings and bytes inside the site. `study$close()` revokes the handle
+and its dependent references. The symbol is not a downloadable image or a
+portable bearer. This image reference differs from `run$reference()`, which is
+a public recovery document for a submitted workflow.
+
+## Segmentation and capability discovery
+
+Use `ds.imaging.capabilities(conns)` and `ds.imaging.models(conns)` to inspect
+site readiness. A segmentation plan selects an approved provider by name:
 
 ```r
-segmenter <- ds.imaging.segmenter.ct_lung_threshold(
-  threshold = -320,
-  max_components = 2L,
-  min_voxels = 1000L
-)
-
-profile <- ds.imaging.radiomics.profile.demo_ct_firstorder()
-
-result <- ds.imaging.radiomics.process_collection(
-  conns,
-  segmenter = segmenter,
-  profile = profile,
-  batch_size = 1L,
-  timeout = 0,
-  handle = "img"
-)
-
-ds.imaging.radiomics.collection_status(conns, result$symbol)
-ds.imaging.radiomics.collection_recover(conns, result$symbol)
-published <- stats::setNames(lapply(names(conns), function(server) {
-  ds.imaging.radiomics.collection_publish(conns[server], result$symbol)
-}), names(conns))
-ds.imaging.radiomics.features(conns, handle = "img")
-
-# Assign the published feature table for standard DataSHIELD analysis.
-for (server in names(conns)) {
-  ds.imaging.radiomics.load_features(
-    conns[server],
-    asset_id = published[[server]]$asset_id,
-    symbol = "rad",
-    include_metadata = TRUE,
-    syntactic_names = TRUE,
-    handle = "img"
-  )
-}
+plan <- study$radiomics(
+  segmenter = ds.imaging.segmenter.ct_lung_threshold(),
+  profile = "demo_ct_firstorder_v1")
+plan$check()
 ```
 
-`collection_status()` already reconciles server-side state. Use
-`collection_recover()` to explicitly re-run that reconciliation after a crash or
-disconnect. Status, recovery, and publication accept only the opaque workflow
-symbol returned by `process_collection()`; image identifiers and fingerprints
-remain server-side. Status and recovery expose only `state`, `is_done`, an
-optional `asset_id`, and the durable public `tracking_id`; publication is
-all-or-nothing. The public logical queue can be rediscovered without an
-execution bearer:
+Supply exactly one of `masks` or `segmenter`. LungMask, TotalSegmentator, nnU-Net
+and MONAI require complete, verified administrator-registered model bundles.
+Their public manifest digests identify model configuration, never patient data.
+Missing, changed or disabled bundles fail before work. Existing masks and CT
+thresholding require no learned weights. Administrator model recipes and
+capability preparation are documented with the server release.
 
-```r
-jobs <- ds.imaging.jobs(conns)  # complete imaging history only
-ds.imaging.job.status(conns, result$tracking_id)
+## Compatibility domain functions
 
-# Manual paging is available when needed; use one node at a time.
-page <- ds.imaging.jobs(conns["site1"], limit = 100L, all = FALSE)
-if (page$has_more) {
-  next_page <- ds.imaging.jobs(
-    conns["site1"], limit = 100L, cursor = page$next_cursor, all = FALSE)
-}
-
-# Rebind a still-running collection after reconnecting and initializing img.
-recovered <- ds.imaging.workflow.recover(
-  conns, result$tracking_id, handle = "img", symbol = "recovered_collection")
-ds.imaging.radiomics.collection_status(conns, recovered)
-```
-
-When the dataset was published with clinical/sample metadata,
-`include_metadata = TRUE` assigns a single server-side data frame joined on
-`sample_id`. `syntactic_names = TRUE` repairs names such as wavelet feature
-columns containing `-`, making the table ready for formula-based DataSHIELD
-analysis functions.
-
-For dsFlower, an opaque feature view can also join an existing server-side
-clinical table without returning either table to the client:
-
-```r
-ds.imaging.feature_view(
-  conns,
-  asset_id = published,
-  symbol = "flower_features",
-  handle = "img",
-  clinical_symbol = "clinical",
-  clinical_id_col = "patient_id",
-  clinical_columns = c("age", "stage"),
-  target_col = "diagnosis",
-  target_levels = c("control", "case")
-)
-```
-
-A validated output can also be recovered in a later DataSHIELD session using
-only its public tracking id. `dsHPCClient` assigns an opaque reference and
-`dsImagingClient` passes that server symbol directly to `dsImaging`:
-
-```r
-dsHPCClient::ds.hpc.load_output(
-  conns, result$tracking_id,
-  output_name = "output_001", symbol = "shared_asset")
-
-ds.imaging.feature_view(
-  conns, asset_symbol = "shared_asset", symbol = "flower_features",
-  handle = "img")
-
-# Or materialize the validated asset through dsImaging for another workflow.
-ds.imaging.load_asset(
-  conns, asset_symbol = "shared_asset", symbol = "radiomics_data",
-  handle = "img")
-```
-
-The opaque reference contains no image bytes, node path, asset id, provider
-reference, credential, or execution-job id. Raw data does not cross the
-client; each consuming DataSHIELD package remains responsible for disclosure
-control in its own registered methods.
-
-The clinical table contract is one row per patient. Linkage is anchored to the
-sealed dsImaging patient roster, never to image sample rows. Missing, duplicate,
-or unknown patient keys do not change success/failure or shrink the image
-cohort: their values are totalised as missing and dsFlower applies its public
-feature/target defaults before patient-level DP training. Extra clinical rows
-are ignored.
-
-Omit `clinical_symbol` and the other clinical arguments to retain the original
-manifest-metadata feature-view workflow. For a numeric outcome, set
-`target_col` and leave `target_levels = NULL`.
-
-`timeout = 0` starts the workflow and returns immediately. The live workflow
-symbol remains session-bound, while its public tracking id and validated
-server-reusable output are durable. After reconnecting, use
-`ds.imaging.jobs()` or the saved tracking id and the opaque-output flow above.
-Per-image child jobs and their exact cardinality remain hidden.
-
-To use existing manual or model-derived masks from `dsimaging-store`, publish
-them under `source/masks/` and use:
-
-```r
-segmenter <- ds.imaging.segmenter.existing_mask("masks")
-```
-
-## Direct Workflows
+These entry points remain available. They require the appropriate validated,
+enabled capability at every site; a registered runner name is not proof of
+readiness. Use an explicit handle for these examples, for example
+`ds.imaging.open(conns, resource = "images", symbol = "img")`.
 
 - `ds.imaging.dicom.convert()`
 - `ds.imaging.preprocess()`
@@ -336,3 +271,11 @@ acceptance that keeps `clinical.csv` as a normal DataSHIELD table, publishes
 only structural imaging metadata, builds an opaque radiomics feature view, and
 trains a patient-DP dsFlower logistic model. It is a systems demonstration, not
 clinical validation or a three-node federation.
+
+## Documentation sources
+
+`README.md`, `NEWS.md`, package help and the vignette sources describe this
+release. Historical vignettes are labelled as prior evidence. The stale generated
+`docs/` site has been removed; regenerate it with `pkgdown::build_site()` from
+the release checkout before publishing the documentation site. This repository
+change does not publish a site.
