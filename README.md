@@ -71,6 +71,35 @@ and compares scientific settings across sites. `submit()` repeats those checks.
 server. Its default `scans = "first"` selects the smallest sample ID per patient;
 `"mean"` averages numeric measurements and `"error"` requires one scan.
 
+## The same plan for each capability
+
+On an open study, choose one of these plans and use the same lifecycle:
+
+```r
+plan <- study$foundation_model(profile = "pai_ct_research_sitk_v1")
+# Or: plan <- study$segmentation(
+#   segmenter = ds.imaging.segmenter.lungmask(), alias = "lung_masks")
+# Or: plan <- study$radiomics(masks = "masks", profile = "demo_ct_firstorder_v1")
+plan$check()
+run <- plan$submit()
+run$wait(timeout = 300)
+run$assign("result")
+```
+
+Foundation models assign patient feature tables, including the frozen risk score.
+Segmentation assigns an opaque mask reference for server-side consumers; use the
+published alias with `ds.imaging.segmentation.metrics()` to create patient
+measurement tables. Masks and images stay on the servers. The plan checks,
+submission recheck, timeout behavior and recovery reference work alike for all
+three operations. `submit(newobj = "workflow")` names the server workflow.
+Standalone client functions remain available for custom workflows.
+
+For AUC, call `dsBaseClient::ds.auc(pred = "linked$risk_score",
+y = "linked$endpoint", datasources = conns)` after joining an observed binary
+outcome to the frozen predictions for the same complete cases. The result is a
+named list by site, each containing `AUC` and `se`; there is no pooled `type`
+argument. See the [foundation article](vignettes/foundation-embeddings.Rmd).
+
 ## Learn with public samples
 
 The articles show exactly the analyst code after login and actual precomputed

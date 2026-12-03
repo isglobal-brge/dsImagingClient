@@ -26,13 +26,14 @@ Segment with an explicit HU threshold. The prepared profile supplies SimpleITK;
 analysts do not install software or choose paths. Masks stay at the server.
 
 ```{r segment-run}
-segmentation <- dsImagingClient::ds.imaging.segment(
+plan <- lung$segmentation(
   segmenter = dsImagingClient::ds.imaging.segmenter.ct_lung_threshold(threshold = -320),
-  alias = "threshold_lungs",
-  handle = "lungs",
-  datasources = conns["site_a"]
+  alias = "threshold_lungs"
 )
+plan$check()
+segmentation <- plan$submit()
 segmentation$wait(timeout = 300)
+segmentation$assign("lung_masks")
 ```
 
 Measure agreement against the admitted reference. Dice uses positive foreground.

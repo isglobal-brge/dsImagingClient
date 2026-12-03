@@ -10,26 +10,33 @@ plug_and_play <- function(logins, profile = "pai_ct_research_sitk_v1",
   on.exit(options(previous), add = TRUE)
   DSI::datashield.connections_default("conns", env = environment())
   study <- dsImagingClient::ds.imaging.open(resource = image_resource, newobj = "img")
-  segmentation <- dsImagingClient::ds.imaging.segment(
+  segmentation_plan <- study$segmentation(
     segmenter = dsImagingClient::ds.imaging.segmenter.ct_lung_threshold(min_voxels = 1L),
-    alias = "predicted", newobj = "segmentation")
+    alias = "predicted")
+  segmentation_plan$check()
+  segmentation <- segmentation_plan$submit(newobj = "segmentation")
   segmentation$wait(timeout = 480)
+  segmentation$assign("predicted_masks")
   agreement <- dsImagingClient::ds.imaging.segmentation.metrics("predicted", "masks")
   agreement$wait(timeout = 480)
   agreement$assign("metrics")
-  radiomics <- dsImagingClient::ds.imaging.radiomics.extract(mask_asset = "predicted",
-    profile = dsImagingClient::ds.imaging.radiomics.profile.demo_ct_firstorder(),
-    newobj = "radiomics_run")
+  radiomics_plan <- study$radiomics(masks = "predicted",
+    profile = dsImagingClient::ds.imaging.radiomics.profile.demo_ct_firstorder())
+  radiomics_plan$check()
+  radiomics <- radiomics_plan$submit(newobj = "radiomics_run")
   radiomics$wait(timeout = 480)
   radiomics$assign("features")
-  voxel <- dsImagingClient::ds.imaging.radiomics.extract(mask_asset = "masks",
+  voxel_plan <- study$radiomics(masks = "masks",
     profile = dsImagingClient::ds.imaging.radiomics.profile.voxel_firstorder(
-      parameters = list(featureClass = list(firstorder = "Mean"))), newobj = "voxel_run")
+      parameters = list(featureClass = list(firstorder = "Mean"))))
+  voxel_plan$check()
+  voxel <- voxel_plan$submit(newobj = "voxel_run")
   voxel$wait(timeout = 480)
   voxel$assign("roi")
-  dsImagingClient::ds.imaging.init(resource = foundation_resource, newobj = "fm")
-  foundation <- dsImagingClient::ds.imaging.foundation_model(handle = "fm", profile = profile,
-    newobj = "foundation_run")
+  foundation_study <- dsImagingClient::ds.imaging.open(resource = foundation_resource, newobj = "fm")
+  foundation_plan <- foundation_study$foundation_model(profile = profile)
+  foundation_plan$check()
+  foundation <- foundation_plan$submit(newobj = "foundation_run")
   foundation$wait(timeout = 480)
   foundation$assign("embeddings")
   foundation$assign("risk", columns = "risk_score")
@@ -40,6 +47,7 @@ plug_and_play <- function(logins, profile = "pai_ct_research_sitk_v1",
     newobj = "selected", datasources = conns[site])
   dsBaseClient::ds.merge("risk", "clinical", by.x.names = "patient_id", by.y.names = "patient_id",
     newobj = "linked", datasources = conns)
+  auc <- dsBaseClient::ds.auc(pred = "linked$risk_score", y = "linked$endpoint", datasources = conns)
   pooled_logistic <- dsBaseClient::ds.glm("linked$endpoint ~ linked$risk_score", family = "binomial",
     datasources = conns)
   site_logistic <- lapply(names(conns), function(site) dsBaseClient::ds.glm(
@@ -60,6 +68,7 @@ plug_and_play <- function(logins, profile = "pai_ct_research_sitk_v1",
     function(x) dsBaseClient::ds.dim(x, type = "both", datasources = conns))
   names(dimensions) <- c("features", "metrics", "roi", "embeddings", "risk", "selected", "linked")
   result <- list(metadata = study$metadata(type = "both"), dimensions = dimensions,
+    auc = auc, # Named site results, each with AUC and se; no pooled estimate.
     pooled_logistic = pooled_logistic$coefficients,
     site_logistic = lapply(site_logistic, `[[`, "coefficients"),
     site_cox = lapply(cox, `[[`, "coefficients"),

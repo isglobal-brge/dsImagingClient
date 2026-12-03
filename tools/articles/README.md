@@ -3,7 +3,7 @@
 Run `precompute.R` from this checkout with R 4.3.3 and a private library containing
 the four matching packages, dsBase/dsBaseClient 6.3.5, DSI, DSLite, knitr, withr and
 processx. Manager setup requires the prepared radiomics Python and the dsImaging
-manager 0.4.0 source and dependencies.
+store 0.4.0 source and dependencies.
 
 Set `DOCS_SERVER_SOURCE`, `DOCS_MANAGER_SOURCE`, `DOCS_HPC_CLIENT_SOURCE` and
 `DOCS_HARNESS` to local checkouts. The harness must contain the hash-pinned

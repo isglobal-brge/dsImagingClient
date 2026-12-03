@@ -36,7 +36,7 @@ sys.path[:0] = [str(args.harness / "fixtures"), str(args.manager / "src"),
 spec = importlib.util.spec_from_file_location("public_converter", args.harness / "admin/prepare-store.py")
 converter = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(converter)
-from dsimaging_admin.collection import CollectionStore
+from dsimaging_store.collection import CollectionStore
 import SimpleITK as sitk
 
 manifest = converter.read_manifest(args.harness / "fixtures/public-samples.json")

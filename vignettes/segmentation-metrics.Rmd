@@ -99,13 +99,24 @@ analysts do not install software or choose paths. Masks stay at the server.
 
 
 ``` r
-segmentation <- dsImagingClient::ds.imaging.segment(
+plan <- lung$segmentation(
   segmenter = dsImagingClient::ds.imaging.segmenter.ct_lung_threshold(threshold = -320),
-  alias = "threshold_lungs",
-  handle = "lungs",
-  datasources = conns["site_a"]
+  alias = "threshold_lungs"
 )
+plan$check()
+#> Imaging plan: ready
+#>   Scientific settings agree: TRUE | Runtime identities agree: TRUE
+#>    site       capability configured installed validated enabled model_ready
+#>  site_a segmentation-cpu       TRUE      TRUE      TRUE    TRUE        TRUE
+#>  ready reason_code           profile
+#>   TRUE       ready ct_lung_threshold
+#>                                    effective_settings_fingerprint
+#>  6572f1d390e49ac21e260d6857486b18720b4b5a6db9a904a3e7bd432d0ef2e3
+#>                                               runtime_fingerprint
+#>  2d909b4bed27be7de9a3973e2c65b426bc109e15cc330c825e26a3560b76acf8
+segmentation <- plan$submit()
 segmentation$wait(timeout = 300)
+segmentation$assign("lung_masks")
 ```
 
 Measure agreement against the admitted reference. Dice uses positive foreground.

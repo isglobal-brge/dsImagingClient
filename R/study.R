@@ -5,10 +5,12 @@
 #'
 #' Creates a server-side imaging handle and a small analyst facade. Resource
 #' opening, metadata and asset discovery do not require a compute capability.
-#' `study$radiomics()` makes a plan; `plan$check()` compares readiness and the
+#' `study$radiomics()`, `study$foundation_model()` and `study$segmentation()`
+#' make plans; `plan$check()` compares readiness and the
 #' effective scientific fingerprint at every site. `plan$submit()` repeats that
 #' check before assigning a workflow. `run$wait()` includes server publication;
-#' `run$assign("features")` keeps all feature rows on the servers.
+#' `run$assign("features")` keeps all feature rows on the servers. Segmentation
+#' assigns an opaque mask reference for server-side consumers.
 #'
 #' Save only `run$reference()`, not the live study/plan/run with its authenticated
 #' connections. After a fresh login, open the authorized Resource again and call
@@ -18,7 +20,7 @@
 #' @param resource Platform Resource name; never a source file or storage URL.
 #' @param symbol Optional visible server symbol for the new imaging handle.
 #' @return A `dsimaging_study` with `metadata()`, `assets()`, `reference()`,
-#'   `radiomics()`, `recover()` and `close()` methods. See the package README for a complete
+#'   `radiomics()`, `foundation_model()`, `segmentation()`, `recover()` and `close()` methods. See the package README for a complete
 #'   session and the method arguments.
 #' @export
 #' @param datasources DSI connections; NULL discovers the default connections.
@@ -71,6 +73,25 @@ ds.imaging.open <- function(conns = NULL, resource, symbol = NULL, datasources =
       .imaging_new_plan(conns, handle, masks, profile, settings, segmenter,
                         batch_size)
     },
+    foundation_model = function(profile = "pai_ct_research_sitk_v1",
+                                image_asset = "images", alias = NULL) {
+      active()
+      .imaging_foundation_profile(profile)
+      .imaging_plan_assets(image_asset, alias)
+      .imaging_plan(conns, handle,
+        list(handle = handle, profile = profile, image_asset = image_asset,
+             alias = alias), "foundation_model", profile,
+        "imagingProcessFoundationModelDS")
+    },
+    segmentation = function(segmenter, image_asset = "images", alias = NULL) {
+      active()
+      .imaging_plan_assets(image_asset, alias)
+      .imaging_plan_segmenter(segmenter)
+      .imaging_plan(conns, handle,
+        list(handle = handle, segmenter = segmenter, image_asset = image_asset,
+             alias = alias), "segmentation", segmenter$provider,
+        "imagingProcessSegmentationCollectionDS")
+    },
     recover = function(reference) {
       active()
       reference <- .imaging_validate_run_reference(reference, names(conns))
@@ -79,7 +100,8 @@ ds.imaging.open <- function(conns = NULL, resource, symbol = NULL, datasources =
       .imaging_new_run(conns, handle, submission,
         profile = reference$profile,
         fingerprints = reference[c("effective_settings_fingerprints",
-                                    "runtime_fingerprints")], recovering = TRUE)
+                                    "runtime_fingerprints")], recovering = TRUE,
+        operation = reference$operation)
     },
     close = function() {
       if (!closed) ds.imaging.destroy(conns, symbol = handle)
@@ -149,10 +171,7 @@ ds.imaging.open <- function(conns = NULL, resource, symbol = NULL, datasources =
     }
     segmenter <- ds.imaging.segmenter.existing_mask(masks)
   }
-  if (!is.list(segmenter) || is.object(segmenter) ||
-      !.imaging_public_token(segmenter$provider)) {
-    stop("Use a ds.imaging.segmenter constructor.", call. = FALSE)
-  }
+  .imaging_plan_segmenter(segmenter)
   if (!is.numeric(batch_size) || length(batch_size) != 1L ||
       is.na(batch_size) || !is.finite(batch_size) || batch_size < 1L ||
       batch_size > 100L || batch_size != floor(batch_size)) {
@@ -160,9 +179,29 @@ ds.imaging.open <- function(conns = NULL, resource, symbol = NULL, datasources =
   }
   request <- list(handle = handle, segmenter = segmenter, profile = profile,
                   batch_size = as.integer(batch_size))
+  .imaging_plan(conns, handle, request, "radiomics", profile$name,
+                "imagingProcessRadiomicsCollectionDS")
+}
+
+.imaging_plan_segmenter <- function(segmenter) {
+  if (!is.list(segmenter) || is.object(segmenter) ||
+      !.imaging_public_token(segmenter$provider)) {
+    stop("Use a ds.imaging.segmenter constructor.", call. = FALSE)
+  }
+}
+
+.imaging_plan_assets <- function(image_asset, alias) {
+  if (!.imaging_public_token(image_asset) ||
+      (!is.null(alias) && !.imaging_public_token(alias))) {
+    stop("image_asset and alias must name server assets, never paths.", call. = FALSE)
+  }
+}
+
+.imaging_plan <- function(conns, handle, request, operation, profile, method) {
   check <- function() {
-    query <- c(request[c("handle", "segmenter", "profile")],
-               list(operation = "radiomics"))
+    query <- c(request[intersect(names(request),
+      c("handle", "segmenter", "profile", "image_asset"))],
+      list(operation = operation))
     values <- .ds_safe_aggregate(conns,
       expr = call("imagingPlanCheckDS", .ds_encode(query)))
     values <- .imaging_exact_workflow_results(values, conns, "Plan check")
@@ -181,7 +220,8 @@ ds.imaging.open <- function(conns = NULL, resource, symbol = NULL, datasources =
       runtime_agreement = runtime_agreement, sites = sites),
       class = "dsimaging_plan_check")
   }
-  submit <- function(symbol = NULL) {
+  submit <- function(symbol = NULL, newobj = NULL) {
+    if (!is.null(newobj)) symbol <- newobj
     checked <- check()
     if (!isTRUE(checked$ready)) {
       unavailable <- checked$sites$site[!checked$sites$ready]
@@ -194,17 +234,17 @@ ds.imaging.open <- function(conns = NULL, resource, symbol = NULL, datasources =
     }
     request$expected_effective_settings_fingerprint <-
       checked$sites$effective_settings_fingerprint[[1L]]
-    submission <- .assign_domain_workflow(conns,
-      "imagingProcessRadiomicsCollectionDS", request, symbol = symbol)
+    submission <- .assign_domain_workflow(conns, method, request, symbol = symbol)
     fingerprints <- list(
       effective_settings_fingerprints = stats::setNames(
         checked$sites$effective_settings_fingerprint, checked$sites$site),
       runtime_fingerprints = stats::setNames(
         checked$sites$runtime_fingerprint, checked$sites$site))
-    .imaging_new_run(conns, handle, submission, profile$name, fingerprints)
+    .imaging_new_run(conns, handle, submission, profile, fingerprints,
+                     operation = operation)
   }
-  structure(list(sites = names(conns), operation = "radiomics",
-    profile = profile$name, check = check, submit = submit),
+  structure(list(sites = names(conns), operation = operation,
+    profile = profile, check = check, submit = submit),
     class = "dsimaging_plan")
 }
 
@@ -281,7 +321,7 @@ ds.imaging.open <- function(conns = NULL, resource, symbol = NULL, datasources =
 }
 
 .imaging_new_run <- function(conns, handle, submission, profile, fingerprints,
-                             recovering = FALSE) {
+                             recovering = FALSE, operation = "radiomics") {
   last_status <- NULL
   ids <- submission$tracking_id
   sealed_runtime <- if (recovering) fingerprints$runtime_fingerprints else
@@ -326,7 +366,7 @@ ds.imaging.open <- function(conns = NULL, resource, symbol = NULL, datasources =
     # Subsequent status/wait calls continue to validate its immutability.
     if (is.null(ids) || is.null(last_status)) status()
     if (is.null(ids)) stop("A recovery reference is not available yet.", call. = FALSE)
-    out <- c(list(schema = "dsimaging_run_v1", operation = "radiomics",
+    out <- c(list(schema = "dsimaging_run_v1", operation = operation,
       profile = profile, tracking_ids = .imaging_tracking_ids_by_server(conns, ids)),
       fingerprints)
     .imaging_validate_run_reference(out, names(conns))
@@ -340,15 +380,23 @@ ds.imaging.open <- function(conns = NULL, resource, symbol = NULL, datasources =
     values <- status()
     if (!all(vapply(values, function(x) isTRUE(x$is_done) &&
         x$state %in% c("PUBLISHED", "FINISHED", "ACTIVE") &&
-        !is.null(x$asset_id), logical(1)))) {
-      stop("Features are not published on every site. Use run$wait() first.",
+        (!is.null(x$asset_id) || (operation == "segmentation" &&
+          !is.null(x$source_asset))), logical(1)))) {
+      stop("Results are not published on every site. Use run$wait() first.",
         call. = FALSE)
+    }
+    if (operation == "segmentation") {
+      if (!is.null(columns) || include_metadata || syntactic_names || scans != "first")
+        stop("Segmentation assigns a mask reference; table options apply to measurements.",
+             call. = FALSE)
+      assets <- vapply(values, function(x) x$asset_id %||% x$source_asset, character(1))
+      return(ds.imaging.reference(conns, symbol = newobj, asset = assets, handle = handle))
     }
     ds.imaging.load_asset(conns, asset_id = values, symbol = newobj,
       handle = handle, columns = columns, include_metadata = include_metadata,
       syntactic_names = syntactic_names, scans = scans)
   }
-  out <- structure(list(sites = names(conns), operation = "radiomics",
+  out <- structure(list(sites = names(conns), operation = operation,
     profile = profile, status = status, result = status, wait = wait,
     assign = assign, reference = reference,
     cached_status = function() last_status), class = "dsimaging_run")
@@ -364,7 +412,8 @@ ds.imaging.open <- function(conns = NULL, resource, symbol = NULL, datasources =
       is.null(names(reference)) || anyNA(names(reference)) ||
       anyDuplicated(names(reference)) || !setequal(names(reference), fields) ||
       !identical(reference$schema, "dsimaging_run_v1") ||
-      !identical(reference$operation, "radiomics") ||
+      !.imaging_public_token(reference$operation) ||
+      !reference$operation %in% c("radiomics", "foundation_model", "segmentation") ||
       !.imaging_public_token(reference$profile)) fail()
   for (field in c("tracking_ids", "effective_settings_fingerprints",
                  "runtime_fingerprints")) {

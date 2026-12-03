@@ -116,11 +116,11 @@ dsImagingClient::ds.imaging.jobs(datasources = conns)
 #> $site_a
 #> $site_a$items
 #>                                tracking_id    state is_done    kind
-#> 1 trk_06f6550c-bf48-4df5-8ab9-e99c75af3e98 terminal    TRUE imaging
-#> 2 trk_b048bbdd-f013-4842-a5bd-fa3593eb6199 terminal    TRUE imaging
-#> 3 trk_7198e1c1-5012-46de-9163-7a85aff6b978 terminal    TRUE imaging
-#> 4 trk_36cf5859-1e8a-45a3-9180-169ec9f03ffb terminal    TRUE imaging
-#> 5 trk_f7c0782b-6fd6-43d6-8bb0-a5e5e9ec7b1f terminal    TRUE imaging
+#> 1 trk_9c1f9f9c-84c6-4cd9-b263-1e9442d7a8e9 terminal    TRUE imaging
+#> 2 trk_cbe5456c-d081-46aa-857b-edd91d045253 terminal    TRUE imaging
+#> 3 trk_11c49fbc-33e9-4fbf-b5f8-42afa159d517 terminal    TRUE imaging
+#> 4 trk_9229fc96-0d06-48ac-a608-e27c71f5f78b terminal    TRUE imaging
+#> 5 trk_3761104a-bc81-4dd4-aad3-3edaef288dac terminal    TRUE imaging
 #>
 #> $site_a$next_cursor
 #> NULL
@@ -135,9 +135,9 @@ dsImagingClient::ds.imaging.jobs(datasources = conns)
 #> $site_b
 #> $site_b$items
 #>                                tracking_id    state is_done    kind
-#> 1 trk_b7d4b19b-a634-43f5-a44b-7846412ce551 terminal    TRUE imaging
-#> 2 trk_40ebdff7-1970-4436-8f97-0f4bacbbacc7 terminal    TRUE imaging
-#> 3 trk_bf618b31-ee61-48d8-a8a6-dda97c9635c2 terminal    TRUE imaging
+#> 1 trk_65aa4841-0364-429c-af1c-ff017a1e68f3 terminal    TRUE imaging
+#> 2 trk_ff0e2e92-9661-4f6b-bacf-fd8fc2b37ba9 terminal    TRUE imaging
+#> 3 trk_2de186bf-3fd3-46e3-b361-3057910548bb terminal    TRUE imaging
 #>
 #> $site_b$next_cursor
 #> NULL

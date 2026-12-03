@@ -251,3 +251,87 @@ test_that("core image references use assign only and return no bearer", {
   expect_error(ds.imaging.reference(list(site_a = list()), asset = "/private/image"),
     "never a path")
 })
+
+for (operation in c("foundation_model", "segmentation")) local({
+  kind <- operation
+  test_that(paste(kind, "uses the same preflight, publication and recovery lifecycle"), {
+    state <- local_study_fixture()
+    study <- ds.imaging.open(state$conns, "images", newobj = "study")
+    plan <- if (kind == "foundation_model") study$foundation_model(
+      profile = "pai_ct_synthetic_v1", image_asset = "ct", alias = "embeddings") else
+      study$segmentation(ds.imaging.segmenter.ct_lung_threshold(min_voxels = 1L), alias = "masks2")
+    expect_identical(plan$operation, kind)
+    expect_true(plan$check()$ready)
+    state$checks$site_b$effective_settings_fingerprint <- strrep("f", 64)
+    expect_error(plan$submit(), "settings disagree")
+    expect_length(state$submitted, 0L)
+    state$checks$site_b$effective_settings_fingerprint <- state$hash
+    state$checks$site_b$ready <- FALSE
+    expect_error(plan$submit(), "not ready on: site_b")
+    state$checks$site_b$ready <- TRUE
+    run <- plan$submit(newobj = "calculation")
+    expect_identical(run$operation, kind)
+    expect_identical(state$submitted[[1]]$expected_effective_settings_fingerprint, state$hash)
+    expect_identical(state$submitted[[1]]$handle, "study")
+    expect_error(run$wait(timeout = 0), "timed out")
+    expect_error(run$assign("results"), "not published")
+    for (site in names(state$status)) {
+      state$status[[site]]$state <- "PUBLISHED"
+      state$status[[site]]$is_done <- TRUE
+      state$status[[site]]$asset_id <- paste0("asset_", strrep("d", 32))
+    }
+    expect_identical(run$wait(timeout = 0), run)
+    assigned_reference <- NULL
+    local_mocked_bindings(ds.imaging.reference = function(conns, symbol, asset, handle) {
+      assigned_reference <<- list(symbol = symbol, asset = asset, handle = handle)
+      invisible(TRUE)
+    }, .package = "dsImagingClient")
+    expect_true(run$assign("results"))
+    if (kind == "foundation_model") {
+      expect_identical(state$assigned$symbol, "results")
+      expect_null(assigned_reference)
+    } else {
+      expect_null(state$assigned)
+      expect_identical(assigned_reference$symbol, "results")
+      expect_identical(names(assigned_reference$asset), names(state$conns))
+      expect_error(run$assign("results", columns = "patient_id"), "mask reference")
+    }
+    reference <- unserialize(serialize(run$reference(), NULL))
+    expect_identical(reference$operation, kind)
+    recovered <- ds.imaging.open(state$conns, "images", newobj = "fresh")$recover(reference)
+    expect_identical(recovered$operation, kind)
+    expect_identical(recovered$reference(), reference)
+    state$status$site_a$runtime_fingerprint <- strrep("f", 64)
+    expect_error(recovered$status(), "runtime fingerprint changed")
+  })
+})
+
+test_that("segmentation can assign existing source masks without a derived table", {
+  state <- local_study_fixture()
+  plan <- ds.imaging.open(state$conns, "images")$segmentation(ds.imaging.segmenter.existing_mask("masks"))
+  run <- plan$submit()
+  for (site in names(state$status)) {
+    state$status[[site]]$state <- "PUBLISHED"
+    state$status[[site]]$is_done <- TRUE
+    state$status[[site]]$source_asset <- "masks"
+  }
+  local_mocked_bindings(ds.imaging.reference = function(conns, symbol, asset, handle) {
+    expect_identical(unname(asset), c("masks", "masks"))
+    invisible(TRUE)
+  }, .package = "dsImagingClient")
+  expect_true(run$assign("mask_reference"))
+  state$status$site_a$source_asset <- "/private/mask.nii"
+  expect_error(run$status(), "invalid response")
+})
+
+test_that("all plan constructors respect closed studies and public selectors", {
+  state <- local_study_fixture()
+  local_mocked_bindings(ds.imaging.destroy = function(...) TRUE, .package = "dsImagingClient")
+  study <- ds.imaging.open(state$conns, "images")
+  expect_error(study$foundation_model(image_asset = "/private/ct"), "never paths")
+  expect_error(study$foundation_model(profile = "latest"), "Unknown")
+  expect_error(study$segmentation(list(provider = "/private/model")), "constructor")
+  study$close()
+  expect_error(study$foundation_model(), "closed")
+  expect_error(study$segmentation(ds.imaging.segmenter.ct_lung_threshold()), "closed")
+})

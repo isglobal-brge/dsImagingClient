@@ -10,11 +10,14 @@ lungmask_lctsc <- function(logins = NULL, datasources = NULL, resource = "images
     timeout = 900, glm_formula = NULL, glm_family = "binomial",
     cox_formula = NULL, auc = NULL, evidence_label = "observed cohort") {
   seg_eval_session(logins, datasources, function(conns) {
-    dsImagingClient::ds.imaging.open(resource = resource, newobj = "img", datasources = conns)
+    study <- dsImagingClient::ds.imaging.open(resource = resource, newobj = "img", datasources = conns)
     if (is.null(predicted_asset)) {
-      run <- dsImagingClient::ds.imaging.segment(segmenter = segmenter,
-        alias = "r231_prediction", newobj = "segmentation", datasources = conns)
+      plan <- study$segmentation(segmenter = segmenter,
+        alias = "r231_prediction")
+      plan$check()
+      run <- plan$submit(newobj = "segmentation")
       run$wait(timeout = timeout)
+      run$assign("predicted_masks")
       predicted_asset <- "r231_prediction"
     }
     metrics <- dsImagingClient::ds.imaging.segmentation.metrics(predicted_asset, reference_asset,

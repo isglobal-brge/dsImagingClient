@@ -25,16 +25,18 @@ ds.imaging.open(
 }
 \value{
 A \code{dsimaging_study} with \code{metadata()}, \code{assets()}, \code{reference()},
-\code{radiomics()}, \code{recover()} and \code{close()} methods. See the package README for a complete
+\code{radiomics()}, \code{foundation_model()}, \code{segmentation()}, \code{recover()} and \code{close()} methods. See the package README for a complete
 session and the method arguments.
 }
 \description{
 Creates a server-side imaging handle and a small analyst facade. Resource
 opening, metadata and asset discovery do not require a compute capability.
-\code{study$radiomics()} makes a plan; \code{plan$check()} compares readiness and the
+\code{study$radiomics()}, \code{study$foundation_model()} and \code{study$segmentation()}
+make plans; \code{plan$check()} compares readiness and the
 effective scientific fingerprint at every site. \code{plan$submit()} repeats that
 check before assigning a workflow. \code{run$wait()} includes server publication;
-\code{run$assign("features")} keeps all feature rows on the servers.
+\code{run$assign("features")} keeps all feature rows on the servers. Segmentation
+assigns an opaque mask reference for server-side consumers.
 }
 \details{
 Save only \code{run$reference()}, not the live study/plan/run with its authenticated

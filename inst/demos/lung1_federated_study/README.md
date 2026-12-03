@@ -2,7 +2,7 @@
 
 This is the real-data counterpart to the local synthetic imaging smoke demo.
 It uses TCIA NSCLC-Radiomics/LUNG1 CT images, RTSTRUCT `GTV-1` tumour masks,
-clinical metadata, the dsImaging manager, `dsImaging`, and dsHPC-backed radiomics
+clinical metadata, the dsImaging store, `dsImaging`, and dsHPC-backed radiomics
 jobs across three simulated Opal/Rock sites.
 
 The external reference point is the public LUNG1/NSCLC-Radiomics collection
@@ -74,7 +74,7 @@ the short default command:
 
 ```bash
 export DSIMAGING_PROFILE=lung1-store
-dsimaging-admin dataset publish \
+dsimaging-store dataset publish \
   lung1_linked_site_a /tmp/dsimaging_lung1_study/sites/site_a \
   --privacy-unit-column patient_id \
   --modality ct \
@@ -124,13 +124,13 @@ feature table, and records exact administrator-visible summaries; it is not a
 template for protected cohorts. Use the opaque linked workflow above with real
 Opal or Armadillo connections for protected studies.
 
-Use a `dsimaging-admin` profile created by `store setup`, or a non-secret remote
+Use a `dsimaging-store` profile created by `store setup`, or a non-secret remote
 profile whose credentials are supplied by the environment/AWS credential
 chain. The first pass publishes each site and writes one read-only Resource
 handoff plan per node:
 
 ```bash
-dsimaging-admin store setup ./lung1-store --profile-name lung1-store
+dsimaging-store store setup ./lung1-store --profile-name lung1-store
 export DSIMAGING_PROFILE=lung1-store
 LUNG1_ONLY_PUBLISH=TRUE \
 Rscript inst/demos/lung1_federated_study/run_lung1_datashield.R

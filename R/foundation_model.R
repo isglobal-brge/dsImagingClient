@@ -19,11 +19,16 @@ ds.imaging.foundation_model <- function(conns = NULL, handle = "img", image_asse
     profile = "pai_ct_research_sitk_v1", alias = NULL, symbol = NULL, datasources = NULL, newobj = NULL) {
   if (!is.null(newobj)) symbol <- newobj
   conns <- .imaging_connections(conns, datasources)
+  .imaging_foundation_profile(profile)
+  .assign_domain_workflow(conns, "imagingProcessFoundationModelDS",
+    list(handle = handle, image_asset = image_asset, profile = profile, alias = alias),
+    symbol = symbol)
+}
+
+.imaging_foundation_profile <- function(profile) {
   if (!is.character(profile) || length(profile) != 1L || is.na(profile) ||
       !profile %in% c("pai_ct_research_sitk_v1", "pai_ct_historical_a21",
                      "pai_ct_current_1f1c0c8", "pai_ct_synthetic_v1"))
     stop("Unknown foundation-model profile.", call. = FALSE)
-  .assign_domain_workflow(conns, "imagingProcessFoundationModelDS",
-    list(handle = handle, image_asset = image_asset, profile = profile, alias = alias),
-    symbol = symbol)
+  invisible(profile)
 }

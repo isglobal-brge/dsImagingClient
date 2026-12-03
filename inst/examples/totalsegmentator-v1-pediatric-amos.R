@@ -20,11 +20,14 @@ totalsegmentator_v1_pediatric_amos <- function(logins = NULL, datasources = NULL
     stopifnot(length(pediatric_sites) > 0L, length(adult_sites) > 0L,
       !length(intersect(pediatric_sites, adult_sites)),
       setequal(c(pediatric_sites, adult_sites), names(conns)))
-    dsImagingClient::ds.imaging.open(resource = resource, newobj = "img", datasources = conns)
+    study <- dsImagingClient::ds.imaging.open(resource = resource, newobj = "img", datasources = conns)
     if (is.null(predicted_asset)) {
-      run <- dsImagingClient::ds.imaging.segment(segmenter = segmenter,
-        alias = "totalseg_v1_prediction", newobj = "segmentation", datasources = conns)
+      plan <- study$segmentation(segmenter = segmenter,
+        alias = "totalseg_v1_prediction")
+      plan$check()
+      run <- plan$submit(newobj = "segmentation")
       run$wait(timeout = timeout)
+      run$assign("predicted_masks")
       predicted_asset <- "totalseg_v1_prediction"
     }
     for (site in names(conns)) {

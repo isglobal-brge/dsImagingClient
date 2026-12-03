@@ -29,11 +29,9 @@ An unprepared capability fails before inference. This executed refusal is not
 a synthetic embedding or a model-performance result.
 
 ```{r foundation-refusal, error=TRUE}
-embedding <- dsImagingClient::ds.imaging.foundation_model(
-  profile = "pai_ct_research_sitk_v1",
-  handle = "img",
-  datasources = conns
-)
+plan <- study$foundation_model(profile = "pai_ct_research_sitk_v1")
+plan$check()
+embedding <- plan$submit()
 ```
 
 On sites with the model and an authorized seed-bearing collection, that request
@@ -48,3 +46,21 @@ dsBaseClient::ds.mean("embeddings$feature_0001", type = "both", datasources = co
 
 Join to authorized clinical data with `ds.merge` before ordinary dsBase/dsSurvival
 analysis. Column selection reduces table width; it never releases embedding rows.
+
+When the authorized clinical table contains an observed binary endpoint, join
+on the patient key and evaluate the frozen risk with the dsBase client. This
+sample has no such endpoint, so this continuation is intentionally unexecuted.
+
+```{r foundation-auc, eval=FALSE}
+dsBaseClient::ds.merge("embeddings", "clinical", by.x.names = "patient_id",
+  by.y.names = "patient_id", newobj = "linked", datasources = conns)
+auc <- dsBaseClient::ds.auc(pred = "linked$risk_score", y = "linked$endpoint",
+                          datasources = conns)
+auc[[names(conns)[1L]]]$AUC
+auc[[names(conns)[1L]]]$se
+```
+
+`ds.auc(pred = NULL, y = NULL, datasources = NULL)` takes the names of two
+server-side vectors for the same complete cases. Its result is a named list by
+site, with `AUC` and `se` at each site; it has no `type` or pooled estimate.
+See the [dsBaseClient reference](https://datashield.github.io/dsBaseClient/reference/ds.auc.html).

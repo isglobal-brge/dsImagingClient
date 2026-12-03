@@ -43,8 +43,8 @@ sites <- data.frame(
   stringsAsFactors = FALSE
 )
 
-admin_cmd <- env("DSIMAGING_ADMIN", Sys.which("dsimaging-admin"))
-admin_python <- env("DSIMAGING_ADMIN_PYTHON", Sys.which("python3"))
+admin_cmd <- env("DSIMAGING_STORE", Sys.which("dsimaging-store"))
+admin_python <- env("DSIMAGING_STORE_PYTHON", Sys.which("python3"))
 
 run_admin <- function(args) {
   base_args <- c(
@@ -57,12 +57,12 @@ run_admin <- function(args) {
     status <- system2(admin_cmd, c(base_args, args))
   } else if (nzchar(admin_python)) {
     status <- system2(admin_python,
-                      c("-m", "dsimaging_admin.cli", base_args, args))
+                      c("-m", "dsimaging_store.cli", base_args, args))
   } else {
-    stop("Cannot find dsimaging-admin or python3.", call. = FALSE)
+    stop("Cannot find dsimaging-store or python3.", call. = FALSE)
   }
   if (!identical(status, 0L)) {
-    stop("dsimaging-admin failed with exit status ", status, call. = FALSE)
+    stop("dsimaging-store failed with exit status ", status, call. = FALSE)
   }
   invisible(TRUE)
 }

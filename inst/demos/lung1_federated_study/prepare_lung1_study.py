@@ -3,7 +3,7 @@
 
 The script downloads CT + RTSTRUCT series from TCIA/NBIA, converts the GTV-1
 RTSTRUCT contour into NIfTI masks, partitions patients into simulated sites by
-stable patient hash, writes dsimaging-admin-ready folders, and computes a local
+stable patient hash, writes dsimaging-store-ready folders, and computes a local
 central PyRadiomics baseline using the bundled dsImaging Aerts profile.
 """
 
@@ -625,7 +625,7 @@ def write_site_folders(workdir: Path, selected: dict[str, list[str]],
         clinical_metadata = clinical_by_id.loc[patient_ids].copy()
         clinical_metadata["site"] = site
         structural_metadata = clinical_metadata[["sample_id", "patient_id"]]
-        # dsimaging-admin auto-detects metadata.csv. Keep that default free of
+        # dsimaging-store auto-detects metadata.csv. Keep that default free of
         # clinical covariates so a simple publish cannot move them into the
         # imaging store by accident. imaging_metadata.csv remains an explicit
         # alias for scripts that predate this safe default.

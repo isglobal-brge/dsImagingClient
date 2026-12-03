@@ -183,6 +183,11 @@ ds.imaging.workflow.destroy <- function(conns = NULL, workflow, datasources = NU
     }
     out$asset_id <- asset_id
   }
+  if ("source_asset" %in% fields) {
+    if (!.imaging_public_token(value$source_asset))
+      stop("Workflow status returned an invalid response.", call. = FALSE)
+    out$source_asset <- value$source_asset
+  }
   if ("tracking_id" %in% fields) {
     tracking_id <- .imaging_tracking_plain_vector(
       value[["tracking_id", exact = TRUE]], "character",

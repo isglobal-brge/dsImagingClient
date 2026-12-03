@@ -1,5 +1,14 @@
 # dsImagingClient 0.7.0: analyst migration
 
+* All study capabilities now use plans: `study$foundation_model()` and
+  `study$segmentation()` share radiomics' check, submit, wait, assign and recovery
+  semantics. Submission rechecks scientific agreement and pins it on the server.
+  Segmentation assigns an opaque mask reference; foundation models assign patient
+  tables. Standalone functions and every existing provider/profile remain available.
+* Examples and articles use study plans and `dsBaseClient::ds.auc(pred, y,
+  datasources)`, preserving its per-site `AUC`/`se` result.
+* Data-manager installation and Python examples use `dsimaging-store` 0.4.0.
+
 * Use `ds.imaging.open()` and the plan/check/submit/wait/assign lifecycle.
   Success is published, not merely worker completion. `datasources` and `newobj`
   follow dsBase conventions; compatibility positional calls remain supported.
