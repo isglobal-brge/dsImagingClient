@@ -4,7 +4,9 @@
   to dsHPC/dsHPCClient 0.5.0. No runner, job-spec, image, mount or key argument is
   exposed. Administrators must follow the server's SDK migration notes.
 * Add `ds.imaging.foundation_model()` for the frozen Pai CT capability. The
-  historical a21 profile is the default; outputs are opaque server-side assets.
+  research SimpleITK profile is the default; outputs are opaque server-side assets.
+  Upgrade the server and re-prepare its foundation capability alongside this
+  client. The a21 and 1f1c0c8 package profiles remain selectable for replay.
 * Add `ds.imaging.evaluate()`, `.auc()`, `.cox()`, `.concordance()` and `.km()` for
   approved frozen protocols. Add `.meta()` for fixed effects or DerSimonian–Laird
   random effects on log HR or logit AUC/C. Suppressed sites cannot be silently
