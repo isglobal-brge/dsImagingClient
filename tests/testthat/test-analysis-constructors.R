@@ -19,6 +19,19 @@ test_that("legacy radiomics aliases are not exported", {
   expect_false("ds.segmenter.lungmask" %in% exports)
 })
 
+test_that("voxel constructor defaults yield to official mappings and explicit arguments win", {
+  parameters <- list(setting = list(binCount = 8), voxelSetting = list(
+    kernelRadius = 3, maskedKernel = FALSE, initValue = "nan", voxelBatch = 16))
+  profile <- ds.imaging.radiomics.profile.voxel_firstorder(parameters = parameters)
+  expect_identical(profile$parameters, parameters)
+  for (field in c("bin_width", "kernel_radius", "masked_kernel", "init_value", "voxel_batch"))
+    expect_null(profile[[field]])
+  explicit <- ds.imaging.radiomics.profile.voxel_firstorder(70, 1, parameters = parameters)
+  expect_equal(explicit$bin_width, 70)
+  expect_equal(explicit$kernel_radius, 1)
+  expect_true(explicit$voxel_based)
+})
+
 test_that("Aerts versions preserve historical and published feature selections", {
   historical <- ds.imaging.radiomics.profile.aerts_signature()
   published <- ds.imaging.radiomics.profile.aerts_signature(version = "v2")

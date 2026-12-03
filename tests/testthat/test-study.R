@@ -214,19 +214,19 @@ test_that("first recovered status verifies both saved fingerprints", {
   expect_identical(recovered$reference(), reference)
 })
 
-test_that("plan inputs cannot smuggle paths or revive voxel profiles", {
+test_that("plan inputs reject paths and accept reinstated voxel controls", {
   state <- local_study_fixture()
   study <- ds.imaging.open(state$conns, "images")
   expect_error(study$radiomics(masks = "/private/mask.nii"), "never a path")
   expect_error(study$radiomics(masks = "masks", profile = "/private/profile.yaml"),
     "supported radiomics settings")
-  expect_error(study$radiomics(masks = "masks", settings = list(voxel_based = TRUE)),
-    "region-based profile")
+  expect_s3_class(study$radiomics(masks = "masks", settings = list(voxel_based = TRUE)),
+    "dsimaging_plan")
   expect_error(study$radiomics(masks = "masks", settings = list(bin_width = NA_real_)),
     "Invalid radiomics setting")
   expect_error(study$radiomics(masks = "masks", batch_size = 101L),
     "1 through 100")
-  expect_error(ds.imaging.radiomics.profile.voxel_firstorder(), "removed in 0.7.0")
+  expect_true(ds.imaging.radiomics.profile.voxel_firstorder()$voxel_based)
 })
 
 

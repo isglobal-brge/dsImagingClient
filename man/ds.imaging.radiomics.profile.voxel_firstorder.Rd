@@ -2,22 +2,31 @@
 % Please edit documentation in R/analysis_profiles.R
 \name{ds.imaging.radiomics.profile.voxel_firstorder}
 \alias{ds.imaging.radiomics.profile.voxel_firstorder}
-\title{Retired voxel feature-map profile}
+\title{Reinstated voxel first-order feature-map profile}
 \usage{
 ds.imaging.radiomics.profile.voxel_firstorder(
   bin_width = 25,
-  kernel_radius = 2
+  kernel_radius = 2,
+  masked_kernel = TRUE, init_value = 0, voxel_batch = 256L,
+  parameters = list()
 )
 }
 \arguments{
-\item{bin_width}{Retained only to give migration guidance.}
+\item{bin_width}{Bin width, or NULL to use the parameter mapping/profile.}
 
-\item{kernel_radius}{Retained only to give migration guidance.}
+\item{kernel_radius}{Kernel radius in voxels; default 2.}
+\item{masked_kernel}{Restrict kernels and discretization to the ROI.}
+\item{init_value}{Finite background value or the string \code{"nan"}.}
+\item{voxel_batch}{Positive number of voxels per calculation batch.}
+\item{parameters}{Explicit PyRadiomics section mappings: setting, voxelSetting,
+featureClass and imageType. Explicit convenience arguments take precedence.}
 }
 \value{
-Always errors. Use a supported region-based profile.
+A configurable radiomics profile producing private voxel maps.
 }
 \description{
-The former profile did not execute voxel-based extraction. It is unavailable
-until a validated, disclosure-safe feature-map output contract is provided.
+Reinstates the historical profile with real voxel execution. NIfTI maps and
+per-patient ROI measurements remain private server assets. Use an opaque image
+reference for downstream server processes. All parameters pass the prepared
+PyRadiomics schema and administrator resource caps.
 }

@@ -93,16 +93,30 @@ ds.imaging.radiomics.profile.force2d <- function(bin_width = 25) {
        image_types = c("Original"))
 }
 
-#' Retired voxel feature-map profile
+#' Voxel first-order feature-map profile
 #'
-#' The former profile did not execute voxel-based extraction. It is unavailable
-#' until a validated, disclosure-safe feature-map output contract is provided.
-#' @param bin_width Retained only to give migration guidance.
-#' @param kernel_radius Retained only to give migration guidance.
-#' @return Always errors. Use a supported region-based profile.
+#' Reinstates the historical profile with real voxel execution. NIfTI maps and
+#' per-patient ROI measurements remain private server assets. Use an opaque
+#' image reference for downstream server processes.
+#' @param bin_width Bin width, or NULL to use the parameter mapping/profile.
+#' @param kernel_radius Kernel radius in voxels (default 2).
+#' @param masked_kernel Restrict kernels and discretization to the ROI.
+#' @param init_value Background value; finite number or the string "nan".
+#' @param voxel_batch Voxels per calculation batch (default 256).
+#' @param parameters Explicit PyRadiomics section mappings: setting,
+#'   voxelSetting, featureClass and imageType. Explicit convenience arguments take
+#'   precedence. All options pass the prepared runtime's official schema.
+#' @return A configurable radiomics profile producing private voxel maps.
 #' @export
-ds.imaging.radiomics.profile.voxel_firstorder <- function(bin_width = 25, kernel_radius = 2) {
-  stop("Voxel feature maps were removed in 0.7.0: the former profile did not ",
-    "perform voxel-based extraction. Use a supported region-based profile.",
-    call. = FALSE)
+ds.imaging.radiomics.profile.voxel_firstorder <- function(bin_width = 25, kernel_radius = 2,
+    masked_kernel = TRUE, init_value = 0, voxel_batch = 256L, parameters = list()) {
+  # Constructor defaults must not shadow an explicitly supplied official map.
+  if (missing(bin_width) && any(c("binWidth", "binCount") %in% names(parameters$setting))) bin_width <- NULL
+  if (missing(kernel_radius) && "kernelRadius" %in% names(parameters$voxelSetting)) kernel_radius <- NULL
+  if (missing(masked_kernel) && "maskedKernel" %in% names(parameters$voxelSetting)) masked_kernel <- NULL
+  if (missing(init_value) && "initValue" %in% names(parameters$voxelSetting)) init_value <- NULL
+  if (missing(voxel_batch) && "voxelBatch" %in% names(parameters$voxelSetting)) voxel_batch <- NULL
+  list(name = "voxel_map_firstorder_v1", voxel_based = TRUE,
+    bin_width = bin_width, kernel_radius = kernel_radius, masked_kernel = masked_kernel,
+    init_value = init_value, voxel_batch = voxel_batch, parameters = parameters)
 }

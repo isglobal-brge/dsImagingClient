@@ -87,7 +87,8 @@ ds.imaging.open <- function(conns, resource, symbol = NULL) {
 
 .imaging_plan_profile <- function(profile, settings) {
   allowed <- c("bin_width", "force2D", "normalize", "resampled_spacing",
-    "feature_classes", "image_types", "selected_features")
+    "feature_classes", "image_types", "selected_features", "bin_count",
+    "voxel_based", "kernel_radius", "masked_kernel", "init_value", "voxel_batch", "parameters")
   if (is.character(profile) && length(profile) == 1L && !is.na(profile)) {
     profile <- list(name = sub(":v", "_v", profile, fixed = TRUE))
   }
@@ -98,18 +99,22 @@ ds.imaging.open <- function(conns, resource, symbol = NULL) {
   }
   if (!valid_list(profile, c("name", allowed)) ||
       !valid_list(settings, allowed) || !.imaging_public_token(profile$name)) {
-    stop("Use a named region-based profile and supported radiomics settings.",
+    stop("Use a named radiomics profile and supported radiomics settings.",
          call. = FALSE)
   }
   for (field in names(settings)) profile[field] <- list(settings[[field]])
   for (field in setdiff(names(profile), "name")) {
     value <- profile[[field]]
     if (is.null(value)) next
-    if (field %in% c("force2D", "normalize")) {
+    if (field == "parameters") {
+      valid <- valid_list(value, c("setting", "voxelSetting", "imageType", "featureClass"))
+    } else if (field == "init_value") {
+      valid <- identical(value, "nan") || (is.numeric(value) && length(value) == 1L && is.finite(value))
+    } else if (field %in% c("force2D", "normalize", "voxel_based", "masked_kernel")) {
       valid <- is.logical(value) && length(value) == 1L && !is.na(value)
-    } else if (field %in% c("bin_width", "resampled_spacing")) {
+    } else if (field %in% c("bin_width", "bin_count", "kernel_radius", "voxel_batch", "resampled_spacing")) {
       valid <- is.numeric(value) && length(value) %in%
-        (if (field == "bin_width") 1L else 3L) &&
+        (if (field == "resampled_spacing") 3L else 1L) &&
         all(is.finite(value)) && all(value > 0)
     } else {
       valid <- is.character(value) && length(value) > 0L && length(value) <= 512L &&
