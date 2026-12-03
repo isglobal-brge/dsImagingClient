@@ -9,7 +9,8 @@
 #'
 #' @param conns Named DSI connections, or one DSI connection.
 #' @param symbol Target server symbol for the image reference.
-#' @param asset Source asset name or opaque derived asset ID.
+#' @param asset Source asset name, opaque derived asset ID, or named site IDs /
+#'   workflow status results (including voxel map assets).
 #' @param handle Initialized imaging handle symbol.
 #' @return Invisibly TRUE; no image bytes or reference bearer are returned.
 #' @export
@@ -18,9 +19,8 @@ ds.imaging.reference <- function(conns, symbol = "images_ref", asset = "images",
   conns <- .imaging_study_connections(conns)
   symbol <- .imaging_validate_symbol(symbol)
   handle <- .imaging_validate_symbol(handle)
-  if (!.imaging_public_token(asset)) {
-    stop("asset must name a server asset, never a path.", call. = FALSE)
-  }
+  assets <- tryCatch(.imaging_asset_ids_by_server(conns, asset),
+    error = function(e) stop("asset must name server assets, never a path.", call. = FALSE))
   .imaging_require_symbol_absent(conns, symbol)
   .imaging_require_symbol_present(conns, handle)
   complete <- FALSE
@@ -33,11 +33,14 @@ ds.imaging.reference <- function(conns, symbol = "images_ref", asset = "images",
         paste(cleanup$failures, collapse = ", "), ".", call. = FALSE)
     }
   }, add = TRUE)
-  .imaging_assign_exact(conns, "Image reference assignment", function(success, error) {
-    .imaging_dsi_assign("datashield.assign.expr", conns, symbol = symbol,
-      expr = call("imagingReferenceDS", handle, asset), success = success,
-      error = error)
-  })
+  for (selected_asset in unique(unname(assets))) {
+    selected <- conns[names(assets)[assets == selected_asset]]
+    .imaging_assign_exact(selected, "Image reference assignment", function(success, error) {
+      .imaging_dsi_assign("datashield.assign.expr", selected, symbol = symbol,
+        expr = call("imagingReferenceDS", handle, selected_asset), success = success,
+        error = error)
+    })
+  }
   complete <- TRUE
   invisible(TRUE)
 }

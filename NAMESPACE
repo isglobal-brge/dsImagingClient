@@ -2,6 +2,7 @@
 
 export(ds.imaging.foundation_model)
 export(ds.imaging.evaluate)
+export(ds.imaging.maps.summary)
 export(ds.imaging.auc)
 export(ds.imaging.cox)
 export(ds.imaging.concordance)

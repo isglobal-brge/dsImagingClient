@@ -31,8 +31,11 @@
 * Support the DSI 1.5 assignment signatures while retaining exact per-site ACKs;
   pass `errors.print` only to versions that support it. Requirements are now
   explicit: R >= 4.2 and DSI >= 1.5. The client does not require Python or dsHPC.
-* The former voxel profile constructor now fails with migration guidance. It
-  never implemented voxel execution; use a supported region-based profile.
+* Reinstate `ds.imaging.radiomics.profile.voxel_firstorder()` with real private
+  feature maps, all four voxel controls and explicit PyRadiomics parameter
+  mappings. `ds.imaging.reference()` accepts per-site workflow results for server
+  consumers; `ds.imaging.maps.summary()` requests a frozen patient-gated ROI
+  protocol. Recompute 0.6.1 voxel-labelled outputs: they were scalar extractions.
 * Correct documentation: complete-collection reuse, fresh authorization for
   recovery, automatic joins limited to the declared label, no IBSI-conformance
   claim from a profile name. Remove the stale generated pkgdown snapshot; rebuild

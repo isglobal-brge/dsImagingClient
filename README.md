@@ -36,9 +36,16 @@ normalization, resampling or feature selection must affect that fingerprint.
 
 The new study defaults to Aerts v2. The older `aerts_signature()` constructor
 continues to default to historical v1. Neither profile is a fitted prognostic
-model; a profile name containing `ibsi` is not a conformance certificate. Voxel
-feature maps are unavailable in 0.7.0 because the former profile did not execute
-voxel extraction.
+model; a profile name containing `ibsi` is not a conformance certificate.
+The 0.6.1 voxel capability is reinstated with real voxel execution. For maps use
+`profile = "voxel_map_firstorder:v1"`, with `settings = list(kernel_radius = 2,
+voxel_batch = 256, parameters = list(featureClass = list(firstorder = "Mean")))`.
+After completion, `ds.imaging.reference(conns, "maps", asset = run$status())`
+assigns an opaque reference for approved downstream server processes. Maps and
+per-patient ROI measurements never become client data or assignable tables.
+`ds.imaging.maps.summary(conns, "approved_roi")` requests a protocol separately
+frozen by the administrator. The server's `inst/doc/voxel-maps.md` documents all
+options, resource caps, disclosure gates and migration.
 
 `run$status()` and `run$result()` always return named lists by site, even for
 one site. `wait()` polls the same server lifecycle and includes complete-roster

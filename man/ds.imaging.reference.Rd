@@ -7,7 +7,8 @@ ds.imaging.reference(conns, symbol = "images_ref", asset = "images", handle = "i
 \arguments{
 \item{conns}{Named DSI connections, or one DSI connection.}
 \item{symbol}{Target server symbol for the image reference.}
-\item{asset}{Source asset name or opaque derived asset ID.}
+\item{asset}{Source asset name, opaque derived asset ID, or named site IDs /
+workflow status results, including voxel map assets.}
 \item{handle}{Initialized imaging handle symbol.}
 }
 \value{Invisibly TRUE; no image bytes or reference bearer are returned.}
