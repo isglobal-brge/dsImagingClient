@@ -2,7 +2,7 @@
 % Please edit documentation in R/analysis_workflows_collection.R
 \name{ds.imaging.radiomics.process_collection}
 \alias{ds.imaging.radiomics.process_collection}
-\title{Process an image collection with per-image deduplication}
+\title{Process an image collection with complete-collection reuse}
 \usage{
 ds.imaging.radiomics.process_collection(
   conns,
@@ -49,7 +49,7 @@ publication response.
 \description{
 Assigns one disclosure-controlled collection request to each server and
 optionally polls its server-side workflow symbol until processing completes.
-The user can safely disconnect and reconnect with the returned symbol.
+Recovery after reconnecting requires fresh Resource authorization and saved public tracking IDs. Session symbols are not recovery credentials.
 }
 \examples{
 \dontrun{

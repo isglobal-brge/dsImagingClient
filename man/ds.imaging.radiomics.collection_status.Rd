@@ -17,6 +17,5 @@ A list containing \code{state}, \code{is_done}, and optionally
 }
 \description{
 Use this with the symbol returned by
-\code{ds.imaging.radiomics.process_collection()}, including after reconnecting
-to a session.
+\code{ds.imaging.radiomics.process_collection()} in the current session. After reconnecting, recover using public tracking IDs and a fresh handle.
 }

@@ -44,7 +44,7 @@ with one id per server, or the result of
 \item{columns}{Optional character vector of columns to keep.}
 
 \item{include_metadata}{Logical; if TRUE, load feature rows joined with
-dataset metadata/clinical columns on \code{sample_id}.}
+the manifest-declared label on \code{sample_id}. Other clinical columns require an explicit authorized clinical-table join.}
 
 \item{syntactic_names}{Logical; if TRUE, repair server-side column names for
 formula-based DataSHIELD models.}

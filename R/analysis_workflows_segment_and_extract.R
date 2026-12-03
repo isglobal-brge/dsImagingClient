@@ -46,28 +46,15 @@ ds.imaging.radiomics.segment_and_extract <- function(conns, dataset_id = NULL,
     submission$action <- "kicked_off"
     return(submission)
   }
-  if (!is.numeric(timeout) || length(timeout) != 1L || is.na(timeout) ||
-      timeout <= 0 || !is.numeric(poll_interval) ||
-      length(poll_interval) != 1L || is.na(poll_interval) ||
-      poll_interval <= 0) {
-    stop("timeout and poll_interval must be positive numbers.", call. = FALSE)
-  }
-
-  start_time <- Sys.time()
-  repeat {
-    status <- ds.imaging.workflow.status(conns, submission)
-    values <- if (is.list(status) && !is.null(status$state)) list(status) else status
-    if (length(values) > 0L &&
-        all(vapply(values, function(x) isTRUE(x$is_done), logical(1)))) {
-      return(status)
-    }
-    elapsed <- as.numeric(difftime(Sys.time(), start_time, units = "secs"))
-    if (elapsed > timeout) {
-      warning("The server continues processing; use ds.imaging.workflow.status().",
-              call. = FALSE)
-      return(list(action = "timeout", symbol = submission$symbol,
-                  handle = handle, dataset_id = dataset_id, status = status))
-    }
-    Sys.sleep(poll_interval)
-  }
+  status <- .imaging_wait_status(
+    function() .imaging_status_by_site(conns, submission),
+    timeout, poll_interval,
+    on_timeout = function(values) {
+      warning("The servers continue processing; use ds.imaging.workflow.status().",
+        call. = FALSE)
+      list(action = "timeout", symbol = submission$symbol, handle = handle,
+        tracking_id = submission$tracking_id, status = values)
+    })
+  if (identical(status$action, "timeout")) return(status)
+  .collection_response(status, "Workflow status")
 }

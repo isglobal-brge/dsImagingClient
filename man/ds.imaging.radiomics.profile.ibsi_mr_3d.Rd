@@ -2,7 +2,7 @@
 % Please edit documentation in R/analysis_profiles.R
 \name{ds.imaging.radiomics.profile.ibsi_mr_3d}
 \alias{ds.imaging.radiomics.profile.ibsi_mr_3d}
-\title{IBSI-compliant MR 3D profile}
+\title{MR 3D profile using IBSI-style settings}
 \usage{
 ds.imaging.radiomics.profile.ibsi_mr_3d(bin_width = 25)
 }
@@ -13,5 +13,5 @@ ds.imaging.radiomics.profile.ibsi_mr_3d(bin_width = 25)
 A radiomics profile spec.
 }
 \description{
-IBSI-compliant MR 3D profile
+MR 3D profile using IBSI-style settings
 }

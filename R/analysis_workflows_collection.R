@@ -1,14 +1,15 @@
 # Module: Per-Image Collection Processing Workflow
 #
 # The client assigns one high-level request. The server owns discovery,
-# deduplication, batching, and orchestration. The assigned workflow symbol is
+# complete-collection reuse, batching, and orchestration. The workflow symbol is
 # used for status, recovery, and publication.
 
-#' Process an image collection with per-image deduplication
+#' Process an image collection with complete-collection reuse
 #'
 #' Assigns one disclosure-controlled collection request to each server and
 #' optionally polls its server-side workflow symbol until processing completes.
-#' The user can safely disconnect and reconnect with the returned symbol.
+#' Recovery after reconnecting requires fresh Resource authorization and the
+#' saved public tracking IDs. Session symbols are not recovery credentials.
 #'
 #' @param conns DSI connections object.
 #' @param dataset_id Character or NULL; optional dataset identifier. The server
@@ -64,67 +65,26 @@ ds.imaging.radiomics.process_collection <- function(conns, dataset_id = NULL,
     return(submission)
   }
 
-  message("Waiting for collection workflow '", submission$symbol,
-          "' (Ctrl-C is safe; the server continues)...")
-  start_time <- Sys.time()
-  last_progress_key <- NULL
+  status <- .imaging_wait_status(
+    function() .imaging_status_by_site(conns, submission),
+    timeout = timeout, poll_interval = poll_interval,
+    on_timeout = function(values) {
+      warning("The servers continue processing. Save the tracking IDs and use ",
+        "ds.imaging.workflow.recover() after fresh Resource authorization.",
+        call. = FALSE)
+      list(action = "timeout", symbol = submission$symbol, handle = handle,
+        tracking_id = submission$tracking_id, status = values)
+    })
+  if (identical(status$action, "timeout")) return(status)
+  .collection_response(status, "Collection status")
 
-  repeat {
-    status <- .collection_project(
-      .collection_aggregate(
-        conns, "imagingCollectionStatusDS", submission$symbol),
-      c("state", "is_done", "asset_id", "tracking_id"))
-    if (length(status) == 0L) {
-      .ds_first_result(status,
-        paste("Collection status", submission$symbol))
-    }
-    if (length(status) != .collection_connection_count(conns) ||
-        length(attr(status, "ds_errors")) > 0L) {
-      stop("Collection status was not available from every server; ",
-        "publication was not attempted.", call. = FALSE)
-    }
-
-    states <- vapply(status, function(x) {
-      as.character(x$state %||% "UNKNOWN")[[1L]]
-    }, character(1))
-    progress_key <- paste(states, collapse = ":")
-
-    if (!identical(progress_key, last_progress_key)) {
-      message("  State: ", paste(states, collapse = ", "))
-      last_progress_key <- progress_key
-    }
-
-    if (all(vapply(status, function(x) isTRUE(x$is_done), logical(1)))) {
-      message("Collection processing completed.")
-      break
-    }
-
-    elapsed <- as.numeric(difftime(Sys.time(), start_time, units = "secs"))
-    if (elapsed > timeout) {
-      warning("Timeout after ", round(elapsed / 60), " minutes. ",
-              "The server continues processing; use collection_status() ",
-              "with symbol '", submission$symbol, "'.", call. = FALSE)
-      return(list(
-        action = "timeout",
-        symbol = submission$symbol,
-        handle = handle,
-        dataset_id = dataset_id,
-        status = .collection_response(status,
-          paste("Collection status", submission$symbol))
-      ))
-    }
-
-    Sys.sleep(poll_interval)
-  }
-
-  .publish_collection(conns, submission$symbol)
 }
 
 #' Check status of a collection workflow
 #'
 #' Use this with the symbol returned by
-#' \code{ds.imaging.radiomics.process_collection()}, including after reconnecting
-#' to a session.
+#' \code{ds.imaging.radiomics.process_collection()} in the current session.
+#' After reconnecting, recover using public tracking IDs and a fresh handle.
 #'
 #' @param conns DSI connections object.
 #' @param symbol Character; server-side collection workflow symbol.
@@ -196,7 +156,7 @@ ds.imaging.radiomics.collection_publish <- function(conns, symbol) {
 
 #' @keywords internal
 .collection_aggregate <- function(conns, method, symbol) {
-  expr <- call(method, symbol)
+  expr <- call(method, .imaging_workflow_symbol(symbol))
   .ds_safe_aggregate(conns, expr = expr)
 }
 
@@ -245,6 +205,11 @@ ds.imaging.radiomics.collection_publish <- function(conns, symbol) {
                 value$tracking_id))) {
       stop("Collection response did not satisfy its public schema.",
            call. = FALSE)
+    }
+    if (all(c("state", "is_done") %in% names(value))) {
+      value <- tryCatch(.imaging_project_workflow_status(value),
+        error = function(e) stop("Collection response did not satisfy its public schema.",
+          call. = FALSE))
     }
     value
   })

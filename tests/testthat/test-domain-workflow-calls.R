@@ -480,8 +480,9 @@ test_that("collection polling needs only sanitized state fields", {
     datashield.symbols = empty_test_symbols,
     datashield.aggregate = function(conns, expr) {
       method <- as.character(expr[[1L]])
-      if (identical(method, "imagingCollectionStatusDS")) {
-        return(list(state = "ACTIVE", is_done = TRUE))
+      if (identical(method, "imagingWorkflowStatusDS")) {
+        return(list(state = "PUBLISHED", is_done = TRUE,
+          asset_id = paste0("asset_", strrep("a", 32))))
       }
       list(state = "ACTIVE", asset_id = paste0("asset_", strrep("a", 32)))
     },
@@ -491,9 +492,9 @@ test_that("collection polling needs only sanitized state fields", {
   result <- ds.imaging.radiomics.process_collection(
     list(server_1 = list()),
     segmenter = ds.imaging.segmenter.existing_mask("masks"),
-    timeout = 1, poll_interval = 0, symbol = "collection_job")
+    timeout = 1, poll_interval = 0.01, symbol = "collection_job")
 
-  expect_equal(result$state, "ACTIVE")
+  expect_equal(result$state, "PUBLISHED")
   expect_equal(result$asset_id, paste0("asset_", strrep("a", 32)))
 })
 
@@ -518,8 +519,8 @@ test_that("collection polling never publishes when one status call fails", {
       ds.imaging.radiomics.process_collection(
         list(server_1 = list(), server_2 = list()),
         segmenter = ds.imaging.segmenter.existing_mask("masks"),
-        timeout = 1, poll_interval = 0, symbol = "collection_job"),
-      "publication was not attempted", fixed = TRUE),
+        timeout = 1, poll_interval = 0.01, symbol = "collection_job"),
+      "Workflow status was not available from every server", fixed = TRUE),
     "server_2", fixed = TRUE)
   expect_false("imagingCollectionPublishDS" %in% methods)
 })

@@ -14,12 +14,7 @@
 #' @return One status list for a single server, or a named list by server.
 #' @export
 ds.imaging.workflow.status <- function(conns, workflow) {
-  symbol <- .imaging_workflow_symbol(workflow)
-  results <- .ds_safe_aggregate(
-    conns, expr = call("imagingWorkflowStatusDS", symbol))
-  results <- .imaging_exact_workflow_results(
-    results, conns, "Workflow status")
-  projected <- lapply(results, .imaging_project_workflow_status)
+  projected <- .imaging_status_by_site(conns, workflow)
   if (length(projected) == 1L) projected[[1L]] else projected
 }
 

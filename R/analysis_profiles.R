@@ -1,7 +1,7 @@
 # Module: Radiomics Profile Constructors
 # Each returns a named list describing PyRadiomics settings.
 
-#' IBSI-compliant CT 3D profile
+#' CT 3D profile using IBSI-style settings
 #' @param bin_width Numeric; histogram bin width (default 25).
 #' @return A radiomics profile spec.
 #' @export
@@ -68,7 +68,7 @@ ds.imaging.radiomics.profile.aerts_signature <- function(bin_width = 25,
        ))
 }
 
-#' IBSI-compliant MR 3D profile
+#' MR 3D profile using IBSI-style settings
 #'
 #' @param bin_width Numeric; histogram bin width (default 25).
 #' @return A radiomics profile spec.
@@ -93,15 +93,16 @@ ds.imaging.radiomics.profile.force2d <- function(bin_width = 25) {
        image_types = c("Original"))
 }
 
-#' Voxel-based feature map (firstorder only)
+#' Retired voxel feature-map profile
 #'
-#' @param bin_width Numeric; histogram bin width (default 25).
-#' @param kernel_radius Numeric; voxel-neighborhood kernel radius.
-#' @return A radiomics profile spec.
+#' The former profile did not execute voxel-based extraction. It is unavailable
+#' until a validated, disclosure-safe feature-map output contract is provided.
+#' @param bin_width Retained only to give migration guidance.
+#' @param kernel_radius Retained only to give migration guidance.
+#' @return Always errors. Use a supported region-based profile.
 #' @export
 ds.imaging.radiomics.profile.voxel_firstorder <- function(bin_width = 25, kernel_radius = 2) {
-  list(name = "voxel_map_firstorder_v1", bin_width = bin_width,
-       voxel_based = TRUE, kernel_radius = kernel_radius,
-       feature_classes = c("firstorder"),
-       image_types = c("Original"))
+  stop("Voxel feature maps were removed in 0.7.0: the former profile did not ",
+    "perform voxel-based extraction. Use a supported region-based profile.",
+    call. = FALSE)
 }

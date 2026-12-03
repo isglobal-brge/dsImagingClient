@@ -2,7 +2,7 @@
 % Please edit documentation in R/analysis_profiles.R
 \name{ds.imaging.radiomics.profile.voxel_firstorder}
 \alias{ds.imaging.radiomics.profile.voxel_firstorder}
-\title{Voxel-based feature map (firstorder only)}
+\title{Retired voxel feature-map profile}
 \usage{
 ds.imaging.radiomics.profile.voxel_firstorder(
   bin_width = 25,
@@ -10,13 +10,14 @@ ds.imaging.radiomics.profile.voxel_firstorder(
 )
 }
 \arguments{
-\item{bin_width}{Numeric; histogram bin width (default 25).}
+\item{bin_width}{Retained only to give migration guidance.}
 
-\item{kernel_radius}{Numeric; voxel-neighborhood kernel radius.}
+\item{kernel_radius}{Retained only to give migration guidance.}
 }
 \value{
-A radiomics profile spec.
+Always errors. Use a supported region-based profile.
 }
 \description{
-Voxel-based feature map (firstorder only)
+The former profile did not execute voxel-based extraction. It is unavailable
+until a validated, disclosure-safe feature-map output contract is provided.
 }
