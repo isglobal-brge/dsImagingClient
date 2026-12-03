@@ -47,7 +47,10 @@ test_that("administrator installation reports its verified manifest digest", {
 })
 
 test_that("learned segmenter requests select names without model paths", {
-  expect_named(ds.imaging.segmenter.lungmask("R231"), c("provider", "model_name"))
+  expect_named(ds.imaging.segmenter.lungmask("R231"), c("provider", "model_name",
+    "force_cpu", "batch_size", "volume_postprocessing", "tqdm_disable"))
+  expect_named(ds.imaging.segmenter.totalsegmentator_v1(), c("provider", "task",
+    "roi_subset", "device", "nr_thr_resamp", "nr_thr_saving", "force_split"))
   expect_named(ds.imaging.segmenter.totalsegmentator(),
     c("provider", "task", "fast", "roi_subset"))
   expect_named(ds.imaging.segmenter.nnunet("approved_model"),

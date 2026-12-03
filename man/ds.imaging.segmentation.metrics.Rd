@@ -9,7 +9,11 @@ ds.imaging.segmentation.metrics(
   reference,
   image_asset = "images",
   handle = "img",
-  datasources = NULL
+  datasources = NULL,
+  label_map = NULL,
+  absent_reference = c("missing", "empty", "error"),
+  hd95 = c("pooled", "max_directed"),
+  aggregate = c("available", "complete")
 )
 }
 \arguments{
@@ -22,12 +26,27 @@ ds.imaging.segmentation.metrics(
 \item{handle}{Initialized imaging handle.}
 
 \item{datasources}{DSI connections; NULL discovers default connections.}
+
+\item{label_map}{Optional named list of organs, each with integer prediction
+and reference label vectors. NULL compares the union of positive labels.
+Either selector can instead be prediction_bit or reference_bit, a positive
+bit mask selecting voxels with any matching bit in an overlap-preserving
+integer label image. No anatomical priority is imposed on overlapping ROIs.}
+
+\item{absent_reference}{In labelled mode, missing (default), empty (score
+the empty mask), or error. Missing labels never imply perfect agreement.}
+
+\item{hd95}{pooled (concatenated surface distances) or max_directed (maximum
+of the two directed 95th percentiles), in physical millimetres.}
+
+\item{aggregate}{available or complete: average available organ scores or
+require every requested score. Each patient retains one row.}
 }
 \value{
 A workflow with status(), wait(), assign() methods.
 }
 \description{
-Runs the QC capability with predicted and reference binary foreground masks.
+Runs the QC capability with predicted and reference masks.
 Dice and HD95 (millimetres) remain server-side; call run$assign(newobj), then
 ds.mean or ds.quantileMean. Empty/empty gives Dice 1 and HD95 0; one empty
 gives Dice 0 and missing HD95. Different physical grids are rejected.

@@ -163,18 +163,31 @@ ds.imaging.mask.operation <- function(conns = NULL, dataset_id = NULL, operation
 #' @export
 #' @param datasources DSI connections; NULL discovers the default connections.
 #' @param reference_mask_asset Optional reference mask asset for Dice and HD95.
+#' @param label_map Named organ mapping; each entry has prediction and reference
+#'   integer label vectors. NULL compares positive foreground.
+#'   prediction_bit/reference_bit selectors support overlapping bit-encoded ROIs.
+#' @param absent_reference Treatment of an absent reference label: missing,
+#'   empty, or error.
+#' @param hd95 Surface percentile convention: pooled or max_directed.
+#' @param aggregate Organ averaging rule: available or complete.
 ds.imaging.qc.metrics <- function(conns = NULL, dataset_id = NULL,
                                   image_asset = "images",
                                   mask_asset = NULL,
                                   output_asset = "imaging_qc",
                                   visibility = "shared",
                                   alias = NULL,
-                                  handle = "img", reference_mask_asset = NULL, datasources = NULL) {
+                                  handle = "img", reference_mask_asset = NULL, datasources = NULL,
+                                  label_map = NULL, absent_reference = "missing",
+                                  hd95 = "pooled", aggregate = "available") {
   conns <- .imaging_connections(conns, datasources)
   config <- .compact_list(list(
     image_asset = image_asset,
     mask_asset = mask_asset,
-    reference_mask_asset = reference_mask_asset
+    reference_mask_asset = reference_mask_asset,
+    label_map = if (!is.null(label_map)) as.character(jsonlite::toJSON(label_map, auto_unbox = TRUE)),
+    absent_reference = match.arg(absent_reference, c("missing", "empty", "error")),
+    hd95 = match.arg(hd95, c("pooled", "max_directed")),
+    aggregate = match.arg(aggregate, c("available", "complete"))
   ))
   job <- .imaging_asset_job(dataset_id, label_tag = "qc_metrics",
     runner = "imaging_qc_metrics", config = config,

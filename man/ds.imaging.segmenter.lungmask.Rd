@@ -4,10 +4,24 @@
 \alias{ds.imaging.segmenter.lungmask}
 \title{LungMask segmenter (lung/lobe specific)}
 \usage{
-ds.imaging.segmenter.lungmask(model = "R231")
+ds.imaging.segmenter.lungmask(
+  model = "R231",
+  force_cpu = FALSE,
+  batch_size = 20L,
+  volume_postprocessing = TRUE,
+  tqdm_disable = FALSE
+)
 }
 \arguments{
 \item{model}{Character; "R231", "LTRCLobes", "LTRCLobes_R231", "R231CovidWeb".}
+
+\item{force_cpu}{Logical; run on CPU even when an accelerator is available.}
+
+\item{batch_size}{Positive integer; axial slices per inference batch.}
+
+\item{volume_postprocessing}{Logical; upstream connected-component and hole processing.}
+
+\item{tqdm_disable}{Logical; suppress upstream progress bars.}
 }
 \value{
 A segmenter spec.

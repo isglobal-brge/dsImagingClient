@@ -1,5 +1,10 @@
 # Plug-and-play patient tables (development 0.7.0, 2026-12-03)
 
+* Add configurable per-organ Dice/HD95 assignments, a separate TotalSegmentator
+  v1 constructor and LungMask inference controls. Binary metric defaults remain
+  compatible. New analyst-only LCTSC, pediatric/AMOS, IBSI and RIDER examples
+  merge private measurements using dsBase and retain standard suppression.
+
 * Assign radiomics, 4096-dimensional foundation embeddings/frozen risk,
   segmentation Dice/HD95, and voxel ROI measurements as ordinary patient-level
   data frames with the patient join key. Repeated scans have an explicit rule.

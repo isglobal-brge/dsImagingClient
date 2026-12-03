@@ -14,7 +14,11 @@ ds.imaging.qc.metrics(
   alias = NULL,
   handle = "img",
   reference_mask_asset = NULL,
-  datasources = NULL
+  datasources = NULL,
+  label_map = NULL,
+  absent_reference = "missing",
+  hd95 = "pooled",
+  aggregate = "available"
 )
 }
 \arguments{
@@ -38,6 +42,17 @@ derives it from \code{handle} and verifies any supplied value.}
 \item{reference_mask_asset}{Optional reference mask asset for Dice and HD95.}
 
 \item{datasources}{DSI connections; NULL discovers the default connections.}
+
+\item{label_map}{Named organ mapping; each entry has prediction and reference
+integer label vectors. NULL compares positive foreground.
+prediction_bit/reference_bit selectors support overlapping bit-encoded ROIs.}
+
+\item{absent_reference}{Treatment of an absent reference label: missing,
+empty, or error.}
+
+\item{hd95}{Surface percentile convention: pooled or max_directed.}
+
+\item{aggregate}{Organ averaging rule: available or complete.}
 }
 \value{
 A domain-mediated workflow submission handle.
