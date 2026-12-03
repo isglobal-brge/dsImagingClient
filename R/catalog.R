@@ -56,7 +56,8 @@ ds.imaging.asset <- function(conns, asset_id, dataset_id = NULL) {
 #' @param symbol Character; target server-side symbol.
 #' @param columns Optional character vector of columns to keep.
 #' @param include_metadata Logical; if TRUE, load feature rows joined with
-#'   dataset metadata/clinical columns on `sample_id`.
+#'   the manifest-declared label on `sample_id`. Other clinical columns require
+#'   an explicit authorized clinical-table join through `feature_view()`.
 #' @param syntactic_names Logical; if TRUE, repair server-side column names for
 #'   formula-based DataSHIELD models.
 #' @param handle Character; initialized imaging handle (default \code{"img"}).
@@ -96,11 +97,11 @@ ds.imaging.load_asset <- function(conns, dataset_id = NULL, asset_id = NULL,
   for (host in names(asset_args)) {
     .imaging_assign_exact(conns[host], "Imaging asset assignment",
       function(success, error) {
-        DSI::datashield.assign.expr(
+        .imaging_dsi_assign("datashield.assign.expr",
           conns[host], symbol = symbol,
           expr = call("imagingLoadAssetDS", handle, asset_args[[host]], columns_arg,
                       include_metadata, syntactic_names),
-          success = success, error = error, errors.print = FALSE)
+          success = success, error = error)
       })
     assigned <- c(assigned, host)
   }
@@ -190,10 +191,10 @@ ds.imaging.feature_view <- function(conns, asset_id = NULL,
         } else {
           call("imagingFeatureViewDS", handle, asset_args[[host]], columns_arg)
         }
-        DSI::datashield.assign.expr(
+        .imaging_dsi_assign("datashield.assign.expr",
           conns[host], symbol = symbol,
           expr = expr,
-          success = success, error = error, errors.print = FALSE)
+          success = success, error = error)
       })
     assigned <- c(assigned, host)
   }

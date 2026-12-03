@@ -56,9 +56,9 @@ ds.imaging.init <- function(conns, resource, symbol = "img") {
   }, add = TRUE)
 
   .imaging_assign_exact(conns, "Resource assignment", function(success, error) {
-    DSI::datashield.assign.resource(
+    .imaging_dsi_assign("datashield.assign.resource",
       conns, symbol = resource_symbol, resource = resource,
-      success = success, error = error, errors.print = FALSE)
+      success = success, error = error)
   })
 
   # imagingInitDS takes the resource SYMBOL NAME, validates the complete
@@ -66,9 +66,9 @@ ds.imaging.init <- function(conns, resource, symbol = "img") {
   init_attempted <- TRUE
   .imaging_assign_exact(conns, "dsImaging privacy admission",
     function(success, error) {
-      DSI::datashield.assign.expr(
+      .imaging_dsi_assign("datashield.assign.expr",
         conns, symbol = symbol, expr = call("imagingInitDS", resource_symbol),
-        success = success, error = error, errors.print = FALSE)
+        success = success, error = error)
     })
 
   cleanup_failures <- unlist(lapply(temporary_symbols, function(temporary) {
@@ -247,9 +247,9 @@ ds.imaging.destroy <- function(conns, symbol = "img") {
     destroy_error <- tryCatch({
       .imaging_assign_exact(conns[host], "dsImaging destruction",
         function(success, error) {
-          DSI::datashield.assign.expr(
+          .imaging_dsi_assign("datashield.assign.expr",
             conns[host], symbol = symbol, expr = call(method, symbol),
-            success = success, error = error, errors.print = FALSE)
+            success = success, error = error)
         })
       NULL
     }, error = identity)

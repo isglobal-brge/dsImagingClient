@@ -66,10 +66,10 @@ ds.imaging.workflow.recover <- function(conns, tracking_id, handle = "img",
     connection <- if (single_connection) conns else conns[host]
     .imaging_assign_exact(connection, "dsImaging workflow recovery",
       function(success, error) {
-        DSI::datashield.assign.expr(
+        .imaging_dsi_assign("datashield.assign.expr",
           connection, symbol = symbol,
           expr = call("imagingRecoverWorkflowDS", ids[[host]], handle),
-          success = success, error = error, errors.print = FALSE)
+          success = success, error = error)
       })
   }
   assigned <- TRUE

@@ -105,9 +105,9 @@
   }, add = TRUE)
   .imaging_assign_exact(conns, "dsImaging workflow assignment",
     function(success, error) {
-      DSI::datashield.assign.expr(
+      .imaging_dsi_assign("datashield.assign.expr",
         conns, symbol = symbol, expr = call(method, encoded),
-        success = success, error = error, errors.print = FALSE)
+        success = success, error = error)
     })
   assigned <- TRUE
   out <- list(
@@ -233,4 +233,16 @@
     stop(context, " failed on server ", srv, call. = FALSE)
   }
   result
+}
+
+# DSI 1.5 has the ACK callbacks but no errors.print formal. Keep one adapter
+# for assignment transport and never pass a newer argument to older DSI.
+.imaging_dsi_assign <- function(method, conns, ...) {
+  if (!method %in% c("datashield.assign.expr", "datashield.assign.resource")) {
+    stop("Unknown DataSHIELD assignment transport.", call. = FALSE)
+  }
+  fun <- getExportedValue("DSI", method)
+  args <- c(list(conns = conns), list(...))
+  if ("errors.print" %in% names(formals(fun))) args$errors.print <- FALSE
+  do.call(fun, args, quote = TRUE)
 }
